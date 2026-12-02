@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explain This Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped enterprise app, calm and exact, for a revenue accountant mid-task
+   IDEA an owner check stub that can explain itself, line by line, back to its source records
+   PICTURE the payment bridge (Sep to Oct) drawn as a waterfall plus the evidence chain across Land, Production, Accounting
+   COLOUR white ground, ink #10223a shell, sky #4fb3e8 for links and focus, orange #ff7a1a only for what needs review
+   TYPE Outfit 600 for titles and figures, Inter for everything else
+   LAYOUT laptop: slim shell nav left, work area right with stepper on top; phone: nav becomes a top bar, panels stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--panel:light-dark(#f4f7fa,#11203a);--line:light-dark(#dde4eb,#22344f);--ink:light-dark(#10223a,#e8eef5);--mute:light-dark(#53647a,#9fb0c4);--shell:#10223a;--sky:#4fb3e8;--skyd:light-dark(#1f7fb8,#7cc8f0);--org:#ff7a1a;--orgbg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#137a4a,#5fd39a);--okbg:light-dark(#e7f6ee,#12301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-num{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1}
+h2{font-size:19px;line-height:1.2}
+h3{font-size:15px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.concept{background:var(--org);color:#1a0d02;font-size:13px;line-height:1.35;padding:6px 16px;text-align:center}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:0}
+.nav{background:var(--shell);color:#cfdbe8;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:Outfit,sans-serif;font-weight:700;color:#fff;font-size:17px;padding:4px 10px 16px}
+.brand small{display:block;font:500 12px Inter,sans-serif;color:#8fa6bf}
+.nav a{color:inherit;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:14px}
+.nav a.on{background:#1d3858;color:#fff}
+.nav .sp{flex:1}
+.nav .who{font-size:13px;color:#8fa6bf;padding:10px}
+main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:18px}
+.crumbs{font-size:13px;color:var(--mute)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;min-height:40px}
+.step b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font-weight:600;font-size:13px}
+.step.on{border-color:var(--skyd);color:var(--ink)}
+.step.on b{background:var(--sky);color:#06213a}
+.step.done b{background:var(--okbg);color:var(--ok)}
+.step:disabled{opacity:.5;cursor:default}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.owner-meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{container-type:inline-size;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.plain{background:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--mute);font-size:13px}
+.nowrap{white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.fig-num{font-size:clamp(22px,2.6vw,28px)}
+.down{color:var(--org)}
+.hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:150px;margin-top:14px}
+.hb{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.hb i{display:block;width:100%;max-width:44px;background:var(--skyd);border-radius:6px 6px 2px 2px;opacity:.55}
+.hb.hot i{background:var(--org);opacity:1}
+.hb.hot{color:var(--ink);font-weight:600}
+.ask{display:flex;gap:8px;margin-top:12px}
+.ask input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;min-height:44px;background:var(--sky);color:#06213a}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.warn{background:var(--org);color:#1a0d02}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:13px;min-height:36px}
+.chip:hover{border-color:var(--skyd)}
+.load{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.load div{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.load div.ok{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.ok .dot{background:var(--ok)}
+.wf{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.wr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.wr .track{position:relative;height:26px;background:transparent}
+.wr .bar{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--org)}
+.wr.total .bar{background:var(--skyd)}
+.wr.review .bar{background:repeating-linear-gradient(135deg,var(--org) 0 6px,color-mix(in srgb,var(--org) 45%,transparent) 6px 12px)}
+.wr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr.total{font-weight:600}
+.chain{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:56px}
+.link:hover{border-color:var(--skyd)}
+.sys{font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.rv{background:var(--orgbg);color:var(--org)}
+.tag.lk{background:var(--panel);color:var(--mute);border:1px dashed var(--line)}
+.answer p{margin:0 0 12px;font-size:16px;max-width:68ch}
+.cite{border:0;background:var(--panel);color:var(--skyd);font-weight:600;font-size:12px;border-radius:6px;padding:1px 6px;vertical-align:1px;min-height:22px}
+.facts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.sec-h{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.fb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.act{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--sky)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--shell);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0 / .25);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.drawer-bg{position:fixed;inset:0;background:rgb(6 18 34 / .45);display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);padding:22px;overflow:auto;transform:translateX(100%);transition:transform .22s ease}
+.open .drawer-bg{display:block}
+.open .drawer{transform:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:14px 0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.ux{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mute)}
+.ux summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:28px}
+.ux ul{margin:8px 0 0;padding-left:18px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--org);color:#1a0d02;font-size:12px;font-weight:700;margin-left:6px}
+.badge:empty{display:none}
+.role{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.inbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:18px;align-items:start}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:56px}
+.item.on{border-color:var(--skyd);box-shadow:inset 3px 0 0 var(--sky)}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag.pd{background:color-mix(in srgb,var(--sky) 22%,transparent);color:var(--skyd)}
+.checks{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.msgbox{white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);font-size:14px;line-height:1.55}
+.cmt{width:100%;min-height:80px;font:15px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+@container (max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.drawer,.toast{transition:none}}
+@container (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:560px){.hb .val{display:none}.hb.hot .val{display:inline}.hist{gap:6px;height:130px}}
+@container (max-width:380px){.step span{display:none}.step{padding-right:6px}}
+@container (max-width:480px){.wr{grid-template-columns:minmax(0,1fr) 6em}.wr .track{grid-column:1 / -1;order:3;height:18px}.link{grid-template-columns:minmax(0,1fr) auto}.link .sys{grid-column:1 / -1;justify-self:start}.ask{flex-direction:column}.facts li{grid-template-columns:minmax(0,1fr)}.facts li .tag{justify-self:start}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px}.brand{padding:0 12px 0 0;font-size:15px;flex:none;white-space:nowrap}.brand small,.nav .sp,.nav .who{display:none}.nav a{flex:none}}
+
+</style>
+</head>
+<body>
+<div class="concept">Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</div>
+<div class="app">
+  <nav class="nav" aria-label="Main">
+    <div class="brand">Red Mesa Operating<small>Owner desk</small></div>
+    <a href="#ask">Home</a><a href="#ask">Wells</a><a href="#ask" id="navown" class="on">Owners</a><a href="#ask">Leases</a><a href="#ask">Revenue</a><a href="#ask">Reports</a><a href="#approvals" data-view="inbox" id="navap">Approvals<span class="badge" id="apb"></span></a>
+    <div class="sp"></div>
+    <div class="who" id="who">Dana Ruiz · Revenue accounting</div>
+  </nav>
+  <main id="main" aria-live="polite"></main>
+</div>
+<div id="dw" aria-hidden="true"><div class="drawer-bg" id="dwbg"></div><aside class="drawer" role="dialog" aria-label="Source record" id="dwp"></aside></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const STEPS=['ask','trace','explain','act'];
+const NAMES=['Ask','Trace','Explain','Act'];
+const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false};
+const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false};
+
+const HIST=[['May',1198.40],['Jun',1251.10],['Jul',1230.85],['Aug',1302.20],['Sep',1284.50],['Oct',1002.71]];
+
+const SRC={
+  s1:{t:'Owner check detail, Oct payment',sys:'Accounting',id:'CHK-1026-20417',status:'ok',kv:[['Owner','Margaret Ellison (OWN-20417)'],['Production month','Aug 2026'],['Net payment','$1,002.71'],['Prior payment','$1,284.50 (Sep, Jul production)']],note:'Payment line items for Hartley 14-2H oil. Revenue is paid about 60 days after production.'},
+  s2:{t:'Daily production, Hartley 14-2H',sys:'Production',id:'PRD-14-2H-2608',status:'ok',kv:[['Jul oil sold','18,420 bbl'],['Aug oil sold','16,762 bbl (−9.0%)'],['Event','Shut-in Aug 11 to 13, ESP pump repair'],['Logged by','Field ops, Aug 14']],note:'Three shut-in days account for most of the drop. Remaining days ran at normal rates.'},
+  s3:{t:'Realized oil price statement',sys:'Accounting',id:'MKT-OIL-2608',status:'ok',kv:[['Jul realized','$71.40 / bbl'],['Aug realized','$65.57 / bbl (−8.2%)'],['Purchaser','Plains Junction Marketing (fictional)']],note:'Matches the posted purchaser statement for August.'},
+  s4:{t:'Decimal interest history',sys:'Land',id:'DOI-LSE8812-T3',status:'rv',kv:[['Before','0.00104167'],['After (eff. Aug 3)','0.00098958 (−5%)'],['Reason','Tract 3 net acres corrected 160.00 → 152.00'],['Changed by','Title curative update, Aug 3']],note:'The change is recorded, but no new division order was issued and no owner notice was found. Needs a Land review before it is explained to the owner.'},
+  s5:{t:'Division orders on file',sys:'Land',id:'DO-OWN20417',status:'rv',kv:[['Latest issued','Jun 14, 2023 at 0.00104167'],['Issued since change','None found']],note:'Gap: the active decimal no longer matches the latest division order.'},
+  s6:{t:'Gathering agreement amendment 3',sys:'Contracts',id:'GA-118-A3',status:'ok',kv:[['Gathering fee','$0.42 → $0.55 / bbl'],['Effective','Aug 1, 2026'],['Royalty deductions allowed','Yes, per lease clause 9(b)']],note:'Explains the higher deduction line on the October check.'},
+  s7:{t:'Title opinion, Tract 3 (2026 update)',sys:'Land',id:'TOP-T3-2026',status:'lk',kv:[['Access','Restricted to Land team'],['Exists','Yes, dated Jul 29, 2026']],note:'You can see this record exists but not its contents. Qnect IQ did not use it in the answer.'}
+};
+const BRIDGE=[
+  {l:'Sep payment',v:1284.50,total:true},
+  {l:'Lower volumes',v:-115.60,src:'s2'},
+  {l:'Lower oil price',v:-95.60,src:'s3'},
+  {l:'Decimal change',v:-53.70,src:'s4',review:true},
+  {l:'Higher gathering fee',v:-16.89,src:'s6'},
+  {l:'Oct payment',v:1002.71,total:true}
+];
+
+const tagHtml=s=>s==='ok'?'<span class="tag ok">Confirmed</span>':s==='rv'?'<span class="tag rv">Needs review</span>':'<span class="tag lk">No access</span>';
+const cite=(k,n)=>`<button class="cite" data-src="${k}" aria-label="Open source ${n}">${n}</button>`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ux=items=>`<details class="ux"><summary>Why it's designed this way</summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
+
+function stepper(){
+  return `<div class="steps" role="tablist">${NAMES.map((n,i)=>`<button class="step ${i===st.step?'on':''} ${i<st.step?'done':''}" data-go="${i}" ${i>st.reached?'disabled':''} role="tab" aria-selected="${i===st.step}"><b>${i<st.step?'✓':i+1}</b><span>${n}</span></button>`).join('')}</div>`;
+}
+function header(){
+  return `<div class="crumbs">Owners / Margaret Ellison</div>
+  <div class="head"><div><h1>Margaret Ellison</h1>
+  <div class="owner-meta"><span>Royalty owner · OWN-20417</span><span>Hartley Ranch lease LSE-8812, Tract 3</span><span>Well Hartley 14-2H</span></div></div>
+  <div class="muted">Inquiry opened today by phone</div></div>${stepper()}`;
+}
+
+function vAsk(){
+  const max=Math.max(...HIST.map(h=>h[1]));
+  return `${header()}
+  <div class="grid">
+    <section class="card plain">
+      <h2>Payments, last 6 months</h2>
+      <div class="figs" style="margin-top:12px">
+        <div><div class="muted">Oct payment</div><div class="fig-num nowrap">$1,002.71</div></div>
+        <div><div class="muted">Change vs Sep</div><div class="fig-num down nowrap">−$281.79</div></div>
+        <div><div class="muted">Change</div><div class="fig-num down nowrap">−21.9%</div></div>
+      </div>
+      <div class="hist">${HIST.map((h,i)=>`<div class="hb ${i===5?'hot':''}"><span class="nowrap val">${money(h[1]).replace('.00','')}</span><i style="height:${(h[1]/max*100).toFixed(1)}%"></i><span>${h[0]}</span></div>`).join('')}</div>
+    </section>
+    <section class="card">
+      <h2>Ask about this owner</h2>
+      <p class="muted" style="margin:6px 0 0">Answers are built from Land, Production and Accounting records you have access to.</p>
+      <form class="ask" id="askf"><label for="q" class="muted" style="position:absolute;left:-9999px">Question</label><input id="q" value="Why is the October payment 22% lower than September?"><button class="btn" type="submit">Ask</button></form>
+      <div class="chips">${['Why did her decimal change?','What deductions apply to this owner?','Is anything in suspense?'].map(c=>`<button class="chip" type="button" data-q="${c}">${c}</button>`).join('')}</div>
+      <div id="loader"></div>
+    </section>
+  </div>
+  ${ux(['Jakob\'s Law: asking sits on the owner record the accountant already uses, not in a separate chat tool.','Von Restorff Effect: only the dropped month is orange, so the question is obvious before anyone types.','Hick\'s Law: three suggested questions, not ten.','Doherty Threshold: the loader shows each record as it is found, so a few seconds of work feels responsive.'])}`;
+}
+
+function vTrace(){
+  const max=BRIDGE[0].v;let run=BRIDGE[0].v;
+  const rows=BRIDGE.map(r=>{let left,w;
+    if(r.total){left=0;w=r.v/max*100}else{const end=run+r.v;left=end/max*100;w=-r.v/max*100;run=end}
+    return `<div class="wr ${r.total?'total':''} ${r.review?'review':''}"><span>${r.l}${r.src?' '+cite(r.src,Object.keys(SRC).indexOf(r.src)+1):''}</span><div class="track"><div class="bar" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%"></div></div><span class="v">${money(r.v)}</span></div>`}).join('');
+  return `${header()}
+  <div class="grid">
+    <section class="card plain">
+      <div class="row" style="justify-content:space-between"><h2>Four changes explain the $281.79 drop</h2><button class="btn" data-go="2">Next: Explain</button></div>
+      <p class="muted" style="margin:6px 0 0">Sep payment (Jul production) to Oct payment (Aug production). Striped bar needs review.</p>
+      <div class="wf">${rows}</div>
+    </section>
+    <section class="card">
+      <h2>Records used</h2>
+      <p class="muted" style="margin:6px 0 0">7 records across 4 systems. Select one to see it.</p>
+      <div class="chain">${Object.entries(SRC).map(([k,s],i)=>`<button class="link" data-src="${k}"><span class="sys">${s.sys}</span><span><b>${i+1}. ${s.t}</b><br><span class="muted">${s.id}</span></span>${tagHtml(s.status)}</button>`).join('')}</div>
+    </section>
+  </div>
+  ${ux(['Law of Common Region: each record is one card tagged with its system, so Land, Production and Accounting read as one connected picture.','Miller\'s Law: the drop breaks into four drivers, small enough to hold in mind on a phone call.','Trust by design: every bar links to the record it came from; nothing is a bare number.'])}
+  <div class="foot"><button class="btn sec" data-go="0">Back</button><button class="btn" data-go="2">See the explanation</button></div>`;
+}
+
+function vExplain(){
+  return `${header()}
+  <div class="grid">
+    <section class="card plain answer">
+      <div class="row" style="justify-content:space-between"><h2>Answer</h2><button class="btn" data-go="3">Next: Act</button></div>
+      <p style="margin-top:10px">The October payment is $281.79 (21.9%) lower than September. Three confirmed changes explain $228.09 of it: lower August volumes ${cite('s2',2)}, a lower realized oil price ${cite('s3',3)} and a higher gathering fee ${cite('s6',6)}.</p>
+      <p>The remaining $53.70 comes from a 5% cut to her decimal interest on Aug 3 ${cite('s4',4)}. That change has no matching division order ${cite('s5',5)}, so it should be reviewed before it is explained to the owner.</p>
+      <div class="sec-h">Confirmed</div>
+      <ul class="facts">
+        <li><span class="tag ok">Confirmed</span><span>Oil sold fell 9.0%, from 18,420 to 16,762 bbl, after a three-day shut-in for a pump repair (Aug 11 to 13). <span class="nowrap">−$115.60</span> ${cite('s2',2)}</span></li>
+        <li><span class="tag ok">Confirmed</span><span>Realized price fell 8.2%, from $71.40 to $65.57 per bbl. <span class="nowrap">−$95.60</span> ${cite('s3',3)}</span></li>
+        <li><span class="tag ok">Confirmed</span><span>Gathering fee rose from $0.42 to $0.55 per bbl on Aug 1; the lease allows this deduction. <span class="nowrap">−$16.89</span> ${cite('s6',6)}</span></li>
+      </ul>
+      <div class="sec-h">Needs review</div>
+      <ul class="facts"><li><span class="tag rv">Needs review</span><span>Decimal went from 0.00104167 to 0.00098958 after a Tract 3 acreage correction. No new division order or owner notice was found. <span class="nowrap">−$53.70</span> ${cite('s4',4)} ${cite('s5',5)}</span></li></ul>
+      <div class="sec-h">Not used</div>
+      <ul class="facts"><li><span class="tag lk">No access</span><span>The 2026 title opinion for Tract 3 exists but is restricted to the Land team ${cite('s7',7)}.</span></li></ul>
+      <div class="fb"><span>Was this answer correct?</span>
+        <button class="chip" data-fb="yes" aria-pressed="${st.fb==='yes'}">${st.fb==='yes'?'✓ ':''}Yes</button>
+        <button class="chip" data-fb="no" aria-pressed="${st.fb==='no'}">${st.fb==='no'?'✓ ':''}Something's off</button>
+        <span style="margin-left:auto" class="nowrap">Used 3 AI credits</span></div>
+    </section>
+    <section class="card">
+      <h2>What to tell the owner</h2>
+      <p class="muted" style="margin:6px 0 12px">Safe to explain now: volumes, price and the gathering fee. Hold the decimal change until Land confirms it.</p>
+      <div class="figs">
+        <div><div class="muted">Explained</div><div class="fig-num nowrap">$228.09</div></div>
+        <div><div class="muted">Under review</div><div class="fig-num down nowrap">$53.70</div></div>
+      </div>
+    </section>
+  </div>
+  ${ux(['Facts and open questions are separated, so an AI guess is never read as a confirmed answer.','Aesthetic-Usability Effect is not enough for finance: numbered citations make every claim checkable.','Permissions are visible: the answer says what it could not see instead of quietly skipping it.','The feedback buttons feed an accuracy metric; the credit count makes AI cost visible next to the work done.'])}
+  <div class="foot"><button class="btn sec" data-go="1">Back</button><button class="btn" data-go="3">Take action</button></div>`;
+}
+
+function draft(){
+  const base=`Hi Ms. Ellison,\n\nThanks for reaching out about your October payment. It was $281.79 lower than September, mostly for three reasons:\n\n• August production on the Hartley 14-2H was about 9% lower because the well was shut in for three days for a pump repair.\n• The realized oil price for August was about 8% lower.\n• A gathering fee change took effect August 1, which slightly raised deductions.\n`;
+  const dec=st.hold?`\nWe're also reviewing a recent update to your interest in the lease and will follow up separately once that review is complete.\n`:`\nYour decimal interest also changed on August 3 after an acreage correction on Tract 3, which lowered the payment by $53.70.\n`;
+  return base+dec+`\nPlease call our owner relations line at 555-0142 with any questions.\n\nDana Ruiz\nRed Mesa Operating`;
+}
+function vAct(){
+  return `${header()}
+  <div class="grid">
+    <section class="card plain">
+      <h2>Reply to the owner</h2>
+      <p class="muted" style="margin:6px 0 10px">Drafted from the confirmed facts. Edit before sending.</p>
+      <div class="opt"><input type="checkbox" id="hold" ${st.hold?'checked':''}><label for="hold">Leave out the decimal change until Land reviews it (recommended)</label></div>
+      <label for="msg" class="muted" style="display:block;margin:12px 0 6px">Message</label>
+      <textarea id="msg">${draft()}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" id="send">${st.sent?'Queued for approval':'Send for approval'}</button><span class="muted">Nothing reaches the owner until a supervisor approves.</span></div>
+      ${st.sent?`<div class="card" style="margin-top:12px;padding:12px 14px"><div class="row" style="justify-content:space-between"><span>${st.dec==='approved'?'<span class="tag ok">Approved</span> Luis Ortega approved and sent it to the owner by email.':st.dec==='returned'?'<span class="tag rv">Sent back</span> Luis: '+esc(st.comment):'<span class="tag pd">Waiting</span> With Luis Ortega, revenue supervisor. Escalates after 1 business day.'}</span><button class="btn sec" data-view="inbox">Open approver view</button></div></div>`:''}
+    </section>
+    <section class="card act">
+      <h2>Fix the gap</h2>
+      <p class="muted" style="margin:0">The active decimal no longer matches the latest division order.</p>
+      <div class="link" style="cursor:default"><span class="sys">Land</span><span><b>Review decimal change, Tract 3</b><br><span class="muted">Assign to Division orders team · attach records 4, 5, 7</span></span>${st.task?'<span class="tag ok">Created</span>':''}</div>
+      <button class="btn warn" id="task" ${st.task?'disabled':''}>${st.task?'Task DO-4471 created':'Create review task'}</button>
+      <p class="muted" style="margin:0">After Land confirms, Qnect IQ can draft the new division order and a follow-up note to the owner.</p>
+    </section>
+  </div>
+  ${ux(['Human in the loop: the agent drafts, people approve. Nothing posts to accounting or reaches the owner on its own.','Peak-End Rule: the flow ends on a finished reply and a filed task, the moment the accountant feels done.','Goal-Gradient Effect: the stepper shows four short stages and how close the work is to finished.','The safe default (hold the decimal) is pre-checked so the easy path is also the correct one.'])}
+  <div class="foot"><button class="btn sec" data-go="2">Back</button><button class="btn sec" id="restart">Start over</button></div>`;
+}
+
+function inboxItems(){
+  const a=[];
+  if(st.sent)a.push({id:'ellison',t:'Reply to Margaret Ellison',why:'Oct payment down $281.79',from:'Dana Ruiz',when:'Just now',status:st.dec==='approved'?'ok':st.dec==='returned'?'rv':'pd'});
+  a.push({id:'greer',t:'Reply to Thomas Greer',why:'Missing September payment',from:'Kim Avery',when:'Yesterday',status:'ok'});
+  a.push({id:'hollis',t:'Reply to Hollis Family Trust',why:'1099 amount question',from:'Dana Ruiz',when:'Mon',status:'rv'});
+  return a;
+}
+const statusTag=s=>s==='ok'?'<span class="tag ok">Sent</span>':s==='rv'?'<span class="tag rv">Sent back</span>':'<span class="tag pd">Waiting</span>';
+function vInbox(){
+  const items=inboxItems();
+  if(!items.find(i=>i.id===st.sel))st.sel=items[0].id;
+  let detail;
+  if(st.sel==='ellison'){
+    const done=st.dec;
+    detail=`<div class="row" style="justify-content:space-between"><h2>Reply to Margaret Ellison</h2>${statusTag(items[0].status)}</div>
+    <p class="muted" style="margin:6px 0 0">From Dana Ruiz · Revenue accounting · owner inquiry about Oct payment</p>
+    <div class="sec-h">What Qnect IQ checked</div>
+    <ul class="checks">
+      <li><span class="tag ok">Confirmed</span><span>Volumes, price and gathering fee explain $228.09 of the drop ${cite('s2',2)} ${cite('s3',3)} ${cite('s6',6)}</span></li>
+      <li><span class="tag rv">Left out</span><span>Decimal change ($53.70) is not mentioned; review task DO-4471 ${st.task?'is open with Land':'has not been created yet'} ${cite('s4',4)}</span></li>
+      <li><span class="tag ok">Rule passed</span><span>Reply uses confirmed facts only, so it qualifies for single approval</span></li>
+    </ul>
+    <div class="sec-h">Message to the owner</div>
+    ${st.edit&&!done?`<label for="amsg" class="muted" style="position:absolute;left:-9999px">Message</label><textarea id="amsg">${esc(st.msg)}</textarea>`:`<div class="msgbox">${esc(st.msg)}</div>`}
+    ${done?`<p class="muted" style="margin-top:12px">${done==='approved'?'Approved by you. Sent to the owner by email and saved to her history with the answer and sources.':'Sent back to Dana with your comment: '+esc(st.comment)}</p><button class="btn sec" data-undo="1">Undo (demo)</button>`:`
+    <div class="row" style="margin-top:14px"><button class="btn" id="approve">${st.edit?'Save and approve':'Approve and send'}</button>${st.edit?'':'<button class="btn sec" id="editmsg">Edit</button>'}</div>
+    <label for="cmt" class="sec-h" style="display:block">Send back with a comment</label>
+    <textarea class="cmt" id="cmt" placeholder="What should Dana change?">${esc(st.comment)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn sec" id="ret">Send back to Dana</button><span class="muted">Escalates to the owner relations manager if not handled in 1 business day.</span></div>`}`;
+  }else{
+    const it=items.find(i=>i.id===st.sel);
+    detail=`<div class="row" style="justify-content:space-between"><h2>${it.t}</h2>${statusTag(it.status)}</div>
+    <p class="muted" style="margin:6px 0 0">From ${it.from} · ${it.why}</p>
+    <p style="margin-top:14px">${it.status==='ok'?'Approved by you yesterday and sent by email. Saved to the owner\'s history.':'You sent this back on Monday: "Attach the corrected 1099 before sending." Waiting on Dana.'}</p>
+    <p class="muted">Sample item for the demo. Only the Margaret Ellison reply is interactive.</p>`;
+  }
+  return `<div class="crumbs">Approvals</div>
+  <div class="head"><div><h1>Approvals</h1><div class="role" style="margin-top:6px">Viewing as Luis Ortega, revenue supervisor. Approver role set by your admin.</div></div>
+  <button class="btn sec" data-view="flow">Back to Dana's view</button></div>
+  ${st.sent?'':'<div class="card" style="padding:12px 14px">Nothing new from Dana yet. To see a live request, go back and choose Send for approval on the Act step.</div>'}
+  <div class="inbox">
+    <section class="items" aria-label="Requests">${items.map(i=>`<button class="item ${i.id===st.sel?'on':''}" data-sel="${i.id}"><span class="top"><b>${i.t}</b>${statusTag(i.status)}</span><span class="muted">${i.why}</span><span class="muted">${i.from} · ${i.when}</span></button>`).join('')}</section>
+    <section class="card plain">${detail}</section>
+  </div>
+  ${ux(['Jakob\'s Law: a familiar inbox pattern, list on the left and detail on the right, like email or ticket queues.','The approver sees what the AI checked and what it left out before reading the message, so approval is a real review, not a rubber stamp.','Fitts\'s Law: Approve is the large primary button; sending back needs a comment, so the more costly path takes deliberate effort.','Zeigarnik Effect: the badge on Approvals keeps open requests visible until they are handled.'])}`;
+}
+const VIEWS=[vAsk,vTrace,vExplain,vAct];
+function render(){
+  const inbox=st.view==='inbox';
+  $('#main').innerHTML=inbox?vInbox():VIEWS[st.step]();
+  $('#navap').classList.toggle('on',inbox);$('#navown').classList.toggle('on',!inbox);
+  $('#who').textContent=inbox?'Luis Ortega · Revenue supervisor':'Dana Ruiz · Revenue accounting';
+  $('#apb').textContent=st.sent&&!st.dec?'1':'';
+  window.scrollTo(0,0)}
+function view(v){st.view=v;const h=v==='inbox'?'#approvals':'#'+STEPS[st.step];if(location.hash!==h)history.replaceState(null,'',h);render()}
+function go(i,adv){st.view='flow';if(adv&&i===st.reached+1)st.reached=i;if(i>st.reached)return;st.step=i;if(location.hash!=='#'+STEPS[i])history.replaceState(null,'','#'+STEPS[i]);render()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+function runAsk(){
+  const msgs=['Found owner interest on Hartley 14-2H (Land)','Pulled July and August volumes (Production)','Matched realized prices and check detail (Accounting)','Checked deductions against the gathering agreement','Compared decimal history with division orders'];
+  const box=$('#loader');box.innerHTML=`<div class="load">${msgs.map(m=>`<div><span class="dot"></span>${m}</div>`).join('')}</div>`;
+  const items=[...box.querySelectorAll('.load div')];
+  const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  items.forEach((el,i)=>setTimeout(()=>el.classList.add('ok'),quick?0:300*(i+1)));
+  setTimeout(()=>{st.reached=Math.max(st.reached,1);go(1)},quick?200:300*msgs.length+400);
+}
+
+function openSrc(k){
+  const s=SRC[k];const n=Object.keys(SRC).indexOf(k)+1;
+  $('#dwp').innerHTML=`<div class="row" style="justify-content:space-between"><span class="sys">${s.sys}</span><button class="btn sec" id="dwx" aria-label="Close">Close</button></div>
+  <h2 style="margin-top:14px">${n}. ${s.t}</h2><div class="muted">${s.id}</div><div style="margin-top:10px">${tagHtml(s.status)}</div>
+  <dl class="kv">${s.kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>${s.note}</p>
+  <p class="muted">In the real product this opens the record in its source app.</p>`;
+  $('#dw').classList.add('open');$('#dw').setAttribute('aria-hidden','false');$('#dwx').focus();
+}
+function closeSrc(){$('#dw').classList.remove('open');$('#dw').setAttribute('aria-hidden','true')}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.go!==undefined){go(+t.dataset.go,t.classList.contains('btn'));return}
+  if(t.dataset.src){openSrc(t.dataset.src);return}
+  if(t.dataset.q){$('#q').value=t.dataset.q;if(t.dataset.q.startsWith('Why did her')){runAsk()}else{toast('This demo follows the payment question. Try that one.')}return}
+  if(t.dataset.fb){st.fb=t.dataset.fb;render();toast(st.fb==='yes'?'Thanks. Logged as a correct answer.':'Thanks. Flagged for review with this answer attached.');return}
+  if(t.id==='dwx'){closeSrc();return}
+  if(t.id==='send'){if(!st.sent){st.msg=$('#msg').value;st.dec=null}st.sent=true;render();toast('Queued for supervisor approval (simulated).');return}
+  if(t.id==='task'){st.task=true;render();toast('Task DO-4471 created for Division orders (simulated).');return}
+  if(t.id==='restart'){Object.assign(st,FRESH);go(0);return}
+  if(t.dataset.view){e.preventDefault();view(t.dataset.view);return}
+  if(t.dataset.sel){st.sel=t.dataset.sel;st.edit=false;render();return}
+  if(t.id==='editmsg'){st.edit=true;render();return}
+  if(t.id==='approve'){if(st.edit){st.msg=$('#amsg').value;st.edit=false}st.dec='approved';render();toast('Approved. Sent to the owner and saved to her history (simulated).');return}
+  if(t.id==='ret'){const c=$('#cmt').value.trim();if(!c){toast('Add a comment so Dana knows what to change.');$('#cmt').focus();return}st.comment=c;st.dec='returned';render();toast('Sent back to Dana with your comment (simulated).');return}
+  if(t.dataset.undo){st.dec=null;render();return}
+  if(t.tagName==='A'&&t.closest('.nav')){e.preventDefault();toast('Only the Owners screen is built in this prototype.')}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();runAsk()}});
+document.addEventListener('change',e=>{if(e.target.id==='hold'){st.hold=e.target.checked;$('#msg').value=draft()}});
+$('#dwbg').addEventListener('click',closeSrc);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSrc()});
+function fromHash(){if(location.hash==='#approvals'){st.view='inbox';render();return}st.view='flow';const i=STEPS.indexOf(location.hash.slice(1));if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
