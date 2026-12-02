@@ -44,6 +44,10 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl th{font-weight:600;color:var(--mute);font-size:13px}
 .tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.item.rad{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left}
+.days{font:600 26px/1 Outfit,sans-serif;display:flex;flex-direction:column}
+.days small{font:500 12px Inter,sans-serif;color:var(--mute);margin-top:2px}
+@container (max-width:480px){.item.rad{grid-template-columns:3.8em minmax(0,1fr)}.item.rad .tag{grid-column:2;justify-self:start}}
 .exc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .exc summary::-webkit-details-marker{display:none}
 .figs .card{padding:14px 16px}
@@ -164,8 +168,8 @@ const $=s=>document.querySelector(s);
 const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STEPS=['ask','trace','explain','act'];
 const NAMES=['Ask','Trace','Explain','Act'];
-const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null};
-const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null};
+const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{}};
+const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{}};
 
 const HIST=[['May',1198.40],['Jun',1251.10],['Jul',1230.85],['Aug',1302.20],['Sep',1284.50],['Oct',1002.71]];
 
@@ -367,9 +371,9 @@ const WELLS=[
  {id:'m2',n:'Mesa Flats 2H',lease:'7720',m:[15780,15650,15500,15360,15220,14990],flag:'',ev:[['Aug','No events logged']],q:'Is this decline normal?',a:'Yes. August is 1.5% below July, consistent with its trend since March.',src:'Daily production PRD-M2-2608'}
 ];
 const LEASES=[
- {id:'8812',n:'Hartley Ranch',code:'LSE-8812',county:'Reeves County, TX',tracts:[['Tract 1','200.00','200.00',''],['Tract 2','160.00','160.00',''],['Tract 3','160.00','160.00 → 152.00','Corrected Aug 3']],owners:24,linked:96,gaps:[['rv','3 Tract 3 owners have decimals that no longer match their division orders','Margaret Ellison, Hollis Family Trust, J. & R. Castillo'],['lk','2026 title opinion for Tract 3 is restricted to the Land team','Visible to Land only']]},
- {id:'9034',n:'Pecos Bend',code:'LSE-9034',county:'Reeves County, TX',tracts:[['Tract 1','320.00','320.00',''],['Tract 2','160.00','160.00','']],owners:41,linked:99,gaps:[['rv','Run ticket 88412 not yet on the purchaser statement','Expected to post in September']]},
- {id:'7720',n:'Caddo Draw',code:'LSE-7720',county:'Pecos County, TX',tracts:[['Tract 1','240.00','240.00',''],['Tract 2','80.00','76.50','']],owners:17,linked:88,gaps:[['rv','2 owners are missing tax IDs','Payments go to suspense until received'],['rv','Gathering agreement GA-131 is not linked to its wells','Deductions can\'t be traced on these wells'],['rv','Condensate sales on Caddo Draw 7-1 have no price','120 bbl in August']]}
+ {id:'8812',n:'Hartley Ranch',code:'LSE-8812',county:'Reeves County, TX',tracts:[['Tract 1','200.00','200.00',''],['Tract 2','160.00','160.00',''],['Tract 3','160.00','160.00 → 152.00','Corrected Aug 3']],owners:24,linked:96,obl:[{d:'Mar 1, 2027',days:89,t:'Depth rights below 9,800 ft expire unless a well reaches that depth',st:'risk',why:'No deep well is on the drilling schedule. Without one, rights below 9,800 ft go back to the mineral owners on Mar 1.',src:'Lease clause 7 (depth severance) · Planning drilling schedule'},{d:'Ongoing',days:null,t:'Lease ends if production stops for 90 straight days',st:'ok',why:'Held by production. Hartley 14-2H was shut in only 3 days (Aug 11 to 13) and Hartley 15-1H produced every day.',src:'Lease clause 4 (cessation of production) · daily production'}],gaps:[['rv','3 Tract 3 owners have decimals that no longer match their division orders','Margaret Ellison, Hollis Family Trust, J. & R. Castillo'],['lk','2026 title opinion for Tract 3 is restricted to the Land team','Visible to Land only']]},
+ {id:'9034',n:'Pecos Bend',code:'LSE-9034',county:'Reeves County, TX',tracts:[['Tract 1','320.00','320.00',''],['Tract 2','160.00','160.00','']],owners:41,linked:99,obl:[{d:'Dec 17, 2026',days:15,t:'Continuous development: next well must spud by Dec 17',st:'risk',why:'The drilling schedule has Pecos Bend 5H spudding Jan 8, 2027, 22 days late. Missing the date can release the undeveloped acreage on this lease.',src:'Lease clause 12(c) · Planning drilling schedule · last completion Jun 20, 2026'}],gaps:[['rv','Run ticket 88412 not yet on the purchaser statement','Expected to post in September']]},
+ {id:'7720',n:'Caddo Draw',code:'LSE-7720',county:'Pecos County, TX',tracts:[['Tract 1','240.00','240.00',''],['Tract 2','80.00','76.50','']],owners:17,linked:88,obl:[{d:'Jan 15, 2027',days:44,t:'Annual surface damage payment of $2,500 due',st:'due',why:'Routine. Paid on time the last 3 years; this year\'s payment is not yet scheduled in Accounting.',src:'Surface use agreement SUA-7720 · AP history'}],gaps:[['rv','2 owners are missing tax IDs','Payments go to suspense until received'],['rv','Gathering agreement GA-131 is not linked to its wells','Deductions can\'t be traced on these wells'],['rv','Condensate sales on Caddo Draw 7-1 have no price','120 bbl in August']]}
 ];
 const OWNERS=[
  {id:'ellison',n:'Margaret Ellison',type:'Royalty',lease:'8812',pay:1002.71,chg:-21.9,flags:[['rv','Inquiry open'],['rv','Decimal mismatch']]},
@@ -380,6 +384,14 @@ const OWNERS=[
  {id:'pruitt',n:'Pruitt Land Co.',type:'Royalty',lease:'7720',pay:0,chg:null,flags:[['lk','In suspense: missing tax ID']]}
 ];
 const MONTHS=['Mar','Apr','May','Jun','Jul','Aug'];
+const SUSP=[
+ {id:'harlan',o:'Estate of Walter Harlan',cause:'Owner deceased, probate open',amt:12400.00,since:'Mar 2022',rep:'Oct 2027 filing',st:'risk',act:'Draft heir search letters'},
+ {id:'meyer',o:'Meyer heirs (4 owners)',cause:'Title dispute',amt:9880.40,since:'Jun 2024',rep:'Oct 2029 filing',st:'wait',act:'Open title review'},
+ {id:'delgado',o:'R. Delgado',cause:'Checks returned, bad address',amt:3870.15,since:'Jan 2023',rep:'Oct 2028 filing',st:'due',act:'Draft address search'},
+ {id:'whitfield',o:'G. Whitfield',cause:'Checks never cashed, voided',amt:2236.85,since:'Nov 2023',rep:'Oct 2028 filing',st:'due',act:'Draft due diligence letter'},
+ {id:'pruitt',o:'Pruitt Land Co.',cause:'Missing tax ID',amt:1140.00,since:'Aug 2026',rep:'Releases when received',st:'wait',act:''},
+ {id:'tran',o:'Lisa Tran',cause:'Missing tax ID',amt:412.60,since:'Oct 2026',rep:'Releases when received',st:'wait',act:'Draft tax ID request'}
+];
 const nf=n=>n.toLocaleString('en-US');
 const pct=n=>n==null?'':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
 const ftag=([k,t])=>`<span class="tag ${k==='rv'?'rv':k==='ok'?'ok':'lk'}">${t}</span>`;
@@ -392,6 +404,7 @@ function vHome(){
   const att=[
     {tag:['rv','Owner inquiry'],t:'Margaret Ellison asked why her October payment dropped 22%',m:'Phoned in today · Hartley Ranch',act:'start',btn:'Start walkthrough'},
     {tag:['rv','Context health'],t:'Tract 3 acreage change affects 3 owners with no new division orders',m:'Found by Qnect IQ · Hartley Ranch LSE-8812',act:'lease:8812',btn:'Open lease'},
+    {tag:['rv','Lease obligation'],t:'Pecos Bend must spud its next well by Dec 17, but the schedule says Jan 8',m:'Found by Qnect IQ · lease clause vs drilling schedule',act:'lease:9034',btn:'Open lease'},
     {tag:['rv','Reconciliation'],t:'Pecos Bend 3H volume differs from the purchaser statement by 250 bbl',m:'August close · likely timing',act:'revenue',btn:'Review'},
     {tag:['lk','Production event'],t:'Hartley 14-2H was shut in Aug 11 to 13 for a pump repair',m:'Field ops · affects 24 owner payments',act:'well:h142',btn:'Open well'}
   ];
@@ -412,12 +425,12 @@ function vHome(){
       <div id="hans"></div>
     </section>
   </div>
-  ${ux(['Zeigarnik Effect: open work sits at the top of Home, so nothing unfinished gets lost.','Hick\'s Law: four ranked items, each with one clear next action.','The context health item is proactive: Qnect IQ found the Tract 3 problem before more owners called.'])}`;
+  ${ux(['Zeigarnik Effect: open work sits at the top of Home, so nothing unfinished gets lost.','Hick\'s Law: five ranked items, each with one clear next action.','Proactive items (context health, lease obligation) are found by Qnect IQ before anyone asks, which is the shift from answering questions to spotting risk.'])}`;
 }
 const HANS={
  'Which owners had a payment drop over 10% this month?':'One owner: Margaret Ellison, down 21.9%. Hollis Family Trust (−6.1%) and J. & R. Castillo (−5.4%) dropped less, but all three share the Tract 3 decimal change.',
  'Which wells were shut in during August?':'One: Hartley 14-2H, Aug 11 to 13, for an ESP pump repair. It affects 24 owner payments on Hartley Ranch.',
- 'What is in suspense and why?':'Pruitt Land Co. on Caddo Draw is in suspense because its tax ID is missing; payments resume once it is received. One other Caddo Draw owner is also missing a tax ID but has not yet hit suspense.'
+ 'What is in suspense and why?':'Six balances, $29,940 in total. The biggest risk is the Estate of Walter Harlan ($12,400), which becomes reportable to the state in the October 2027 filing unless heirs are found. Two owners are missing tax IDs, including Pruitt Land Co.'
 };
 
 function vWells(){
@@ -460,10 +473,16 @@ function vOwners(){
   ${ux(['Jakob\'s Law: a standard list-detail pattern for records.','Flags group related problems: three owners share one root cause, so one fix covers all of them.'])}`;
 }
 
+const oTag=s=>s==='risk'?'<span class="tag rv">At risk</span>':s==='ok'?'<span class="tag ok">On track</span>':'<span class="tag lk">Upcoming</span>';
 function vLeases(){
   const l=LEASES.find(x=>x.id===st.lease)||LEASES[0];
   const lw=WELLS.filter(w=>w.lease===l.id);
-  return `${pageHead('Leases','<span>3 leases · context health shows how well each lease\'s records are connected</span>')}
+  const all=LEASES.flatMap(x=>x.obl.filter(o=>o.days!=null).map(o=>({...o,lease:x}))).sort((a,b)=>a.days-b.days);
+  return `${pageHead('Leases','<span>3 leases · obligations and context health, as of Dec 2, 2026</span>')}
+  <section class="card plain"><h2>2 lease obligations are at risk in the next 90 days</h2>
+    <p class="muted" style="margin:6px 0 12px">Qnect IQ reads each lease's clauses and checks them against production and the drilling schedule.</p>
+    <div class="items">${all.map(o=>`<button class="item rad ${o.lease.id===l.id?'on':''}" data-lease="${o.lease.id}"><span class="days ${o.st==='risk'?'down':''}">${o.days}<small>days</small></span><span><b>${o.t}</b><br><span class="muted">${o.lease.n} ${o.lease.code} · ${o.d}</span></span>${oTag(o.st)}</button>`).join('')}</div>
+  </section>
   <div class="inbox">
     <section class="items" aria-label="Leases">${LEASES.map(x=>`<button class="item ${x.id===l.id?'on':''}" data-lease="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap">${x.linked}% linked</span></span><span class="muted">${x.code} · ${x.owners} owners · ${x.gaps.length} gap${x.gaps.length>1?'s':''}</span><span class="meter"><i style="width:${x.linked}%;background:${x.linked<95?'var(--org)':'var(--ok)'}"></i></span></button>`).join('')}</section>
     <section class="card plain">
@@ -474,6 +493,9 @@ function vLeases(){
       <div class="meter" style="margin-top:8px"><i style="width:${l.linked}%;background:${l.linked<95?'var(--org)':'var(--ok)'}"></i></div>
       <div class="sec-h">Gaps to fix</div>
       <ul class="facts">${l.gaps.map(g=>`<li><span class="tag ${g[0]==='rv'?'rv':'lk'}">${g[0]==='rv'?'Needs review':'No access'}</span><span><b>${g[1]}</b><br><span class="muted">${g[2]}</span></span></li>`).join('')}</ul>
+      <div class="sec-h">Obligations</div>
+      <ul class="facts">${l.obl.map(o=>`<li>${oTag(o.st)}<span><b>${o.t}</b> <span class="muted nowrap">${o.d}</span><br>${o.why}<br><span class="muted">From: ${o.src}</span></span></li>`).join('')}</ul>
+      ${l.id==='9034'?`<div class="row" style="margin-top:12px"><button class="btn warn" id="obl" ${st.obl?'disabled':''}>${st.obl?'Flagged to Planning and Land':'Flag to Planning and Land'}</button><span class="muted">Moving the spud date or getting an extension are their call.</span></div>`:''}
       ${l.id==='8812'?`<div class="row" style="margin-top:12px"><button class="btn warn" id="bulk" ${st.bulk?'disabled':''}>${st.bulk?'Task DO-4472 created for 3 owners':'Create one review task for all 3 owners'}</button></div>`:''}
       <div class="sec-h">Tracts</div>
       <div class="scroll"><table class="tbl"><thead><tr><th>Tract</th><th class="n">Gross acres</th><th class="n">Net acres</th><th>Note</th></tr></thead><tbody>${l.tracts.map(t=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n nowrap">${t[2]}</td><td>${t[3]?ftag(['rv',t[3]]):''}</td></tr>`).join('')}</tbody></table></div>
@@ -481,7 +503,7 @@ function vLeases(){
       <div class="row">${lw.map(w=>`<button class="chip" data-act="well:${w.id}">${w.n}</button>`).join('')}</div>
     </section>
   </div>
-  ${ux(['Context health turns "the AI got it wrong" into a fixable data task an admin can see and own.','Goal-Gradient Effect: a percent-linked meter per lease shows progress toward clean, connected data.','Batch action: one review task fixes the shared root cause instead of three separate tickets.'])}`;
+  ${ux(['Obligation radar: lease terms only become risks when combined with what is actually happening in Production and Planning. Sorting by days left puts the most urgent first.','Context health turns "the AI got it wrong" into a fixable data task an admin can see and own.','Goal-Gradient Effect: a percent-linked meter per lease shows progress toward clean, connected data.','Batch action: one review task fixes the shared root cause instead of three separate tickets.'])}`;
 }
 
 const EXC=[
@@ -501,7 +523,12 @@ function vRevenue(){
   <section class="card plain"><h2>Close exceptions, explained</h2><p class="muted" style="margin:6px 0 12px">Each exception comes with a draft explanation from the linked records. Open one to see it.</p>
     <div class="items">${EXC.map((e,i)=>`<details class="item exc" ${st.exc===i?'open':''} data-exc="${i}"><summary class="top"><span><b>${e.t}</b><br><span class="muted">${e.d}</span></span>${ftag([e.c==='Confirmed'?'ok':e.c==='Likely timing'?'lk':'rv',e.c])}</summary><p style="margin:10px 0">${e.a}</p><button class="btn sec" data-act="${e.act}" style="min-height:38px;padding:6px 14px">${e.btn}</button></details>`).join('')}</div>
   </section>
-  ${ux(['Progressive disclosure: the list stays scannable; each explanation opens in place.','"Likely timing" is its own status, so a probable explanation is never shown as confirmed.','This is the reconciliation use case from the launch, connected to the same records as the owner walkthrough.'])}`;
+  <section class="card plain"><h2>$12,400 in suspense becomes reportable to the state within 12 months</h2>
+    <p class="muted" style="margin:6px 0 12px">Suspense and escheat clock · 6 balances, $29,940 total, grouped by cause with the next step drafted.</p>
+    <div class="items">${SUSP.map(x=>`<div class="item" style="cursor:default"><span class="top"><b>${x.o}</b><span class="nowrap"><b>${money(x.amt)}</b></span></span><span class="muted">${x.cause} · held since ${x.since}</span><span class="row" style="justify-content:space-between;gap:8px">${x.st==='risk'?'<span class="tag rv">Reportable soon: '+x.rep+'</span>':x.st==='due'?'<span class="tag lk">Reportable: '+x.rep+'</span>':'<span class="tag lk">'+(x.rep.includes('filing')?'Reportable: ':'')+x.rep+'</span>'}${x.act?`<button class="btn sec" data-susp="${x.id}" style="min-height:38px;padding:6px 14px" ${st.susp&&st.susp[x.id]?'disabled':''}>${st.susp&&st.susp[x.id]?'Drafted for approval':x.act}</button>`:'<span class="muted">Letter sent Oct 2</span>'}</span></div>`).join('')}</div>
+    <p class="muted" style="margin-top:12px">Dormancy periods and filing dates here are illustrative; real ones vary by state and property type.</p>
+  </section>
+  ${ux(['Suspense has a legal clock that nothing on the well reminds anyone about. Leading with the dollar amount at risk makes the deadline visible.','Grouping by cause means one fix (like a tax ID request) clears every balance with the same problem.','Progressive disclosure: the list stays scannable; each explanation opens in place.','"Likely timing" is its own status, so a probable explanation is never shown as confirmed.','This is the reconciliation use case from the launch, connected to the same records as the owner walkthrough.'])}`;
 }
 
 const USE=[['Owner payment questions',520,180],['Close exceptions',410,96],['Production questions',230,88],['Lease and title lookups',80,54]];
@@ -571,12 +598,14 @@ document.addEventListener('click',e=>{
   if(t.id==='dwx'){closeSrc();return}
   if(t.id==='send'){if(!st.sent){st.msg=$('#msg').value;st.dec=null}st.sent=true;render();toast('Queued for supervisor approval (simulated).');return}
   if(t.id==='task'){st.task=true;render();toast('Task DO-4471 created for Division orders (simulated).');return}
-  if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH);view('home');toast('Demo restarted.');return}
+  if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH,{susp:{}});view('home');toast('Demo restarted.');return}
   if(t.dataset.act){const [k,v]=t.dataset.act.split(':');if(k==='start'){go(0)}else if(k==='lease'){st.lease=v;view('leases')}else if(k==='well'){st.well=v;st.wq=null;view('wells')}else if(k==='owner'){st.owner=v;view('owners')}else view(k);return}
   if(t.dataset.well){st.well=t.dataset.well;st.wq=null;render();return}
   if(t.dataset.owner){st.owner=t.dataset.owner;render();return}
   if(t.dataset.lease){st.lease=t.dataset.lease;render();return}
   if(t.dataset.wq){st.wq=st.well;render();return}
+  if(t.id==='obl'){st.obl=true;render();toast('Flagged to Planning and Land with the lease clause and schedule attached (simulated).');return}
+  if(t.dataset.susp){st.susp={...st.susp,[t.dataset.susp]:true};render();toast('Drafted and sent for approval (simulated).');return}
   if(t.id==='bulk'){st.bulk=true;render();toast('Task DO-4472 created for Division orders, covering 3 owners (simulated).');return}
   if(t.dataset.hq){$('#hans').innerHTML=`<div class="card plain" style="margin-top:10px;padding:12px 14px"><p style="margin:0">${HANS[t.dataset.hq]}</p></div>`;return}
   if(t.dataset.rep){toast('Standard reports are not built in this prototype.');return}
