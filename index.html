@@ -24,7 +24,9 @@ h2{font-size:19px;line-height:1.2}
 h3{font-size:15px}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.concept{background:var(--org);color:#1a0d02;font-size:13px;line-height:1.35;padding:6px 16px;text-align:center}
+.concept{background:var(--org);color:#1a0d02;font-size:13px;line-height:1.35;padding:6px 16px;display:flex;justify-content:center;align-items:center;gap:8px 14px;flex-wrap:wrap;text-align:center}
+.restart{border:1px solid #1a0d02;background:#fff3e8;color:#1a0d02;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;min-height:32px;white-space:nowrap}
+.restart:hover{background:#fff}
 .app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:0}
 .nav{background:var(--shell);color:#cfdbe8;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
 .brand{font-family:Outfit,sans-serif;font-weight:700;color:#fff;font-size:17px;padding:4px 10px 16px}
@@ -134,7 +136,7 @@ textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12p
 </style>
 </head>
 <body>
-<div class="concept">Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</div>
+<div class="concept"><span>Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</span><button class="restart" data-restart="1" type="button">↺ Restart demo</button></div>
 <div class="app">
   <nav class="nav" aria-label="Main">
     <div class="brand">Red Mesa Operating<small>Owner desk</small></div>
@@ -386,7 +388,7 @@ document.addEventListener('click',e=>{
   if(t.id==='dwx'){closeSrc();return}
   if(t.id==='send'){if(!st.sent){st.msg=$('#msg').value;st.dec=null}st.sent=true;render();toast('Queued for supervisor approval (simulated).');return}
   if(t.id==='task'){st.task=true;render();toast('Task DO-4471 created for Division orders (simulated).');return}
-  if(t.id==='restart'){Object.assign(st,FRESH);go(0);return}
+  if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH);go(0);toast('Demo restarted.');return}
   if(t.dataset.view){e.preventDefault();view(t.dataset.view);return}
   if(t.dataset.sel){st.sel=t.dataset.sel;st.edit=false;render();return}
   if(t.id==='editmsg'){st.edit=true;render();return}
