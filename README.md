@@ -4,13 +4,23 @@ A clickable concept prototype by Jeremy Harrison showing how a contextual AI lay
 
 **Live demo:** https://jwharrison77.github.io/qnectIQ-prototype-v1.0/
 
-## The flow
+## The app
+
+- **Home:** a ranked "needs your attention" queue that starts the walkthrough.
+- **Wells:** monthly volumes, events, and ask-about-this-well answers with sources.
+- **Owners:** owner list; Margaret Ellison opens the full walkthrough below.
+- **Leases:** context health (how well each lease's records are linked) and gaps to fix, including a batch review task.
+- **Revenue:** month-close exceptions, each with a drafted explanation.
+- **Reports:** AI usage and value, with credits shown next to tasks resolved and time saved.
+- **Approvals:** the supervisor's inbox.
+
+## The owner walkthrough
 
 1. **Ask:** question asked from the owner record, pre-filled when a payment changes sharply.
 2. **Trace:** the payment change broken into drivers (volume, price, decimal interest, deductions) that sum to the cent, each linked to its source record in Land, Production, Accounting or Contracts.
 3. **Explain:** a cited answer split into Confirmed, Needs review and No access.
 4. **Act:** a drafted owner reply (confirmed facts only by default) sent for approval, plus a review task for the Land team.
-5. **Approvals:** the supervisor's inbox to approve, edit or send back the reply.
+5. **Approvals:** the supervisor approves, edits or sends back the reply.
 
 Each screen includes a "Why it's designed this way" note naming the UX principle behind each choice.
 

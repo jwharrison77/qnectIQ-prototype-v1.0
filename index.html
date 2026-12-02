@@ -37,6 +37,16 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .nav .who{font-size:13px;color:#8fa6bf;padding:10px}
 main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:18px}
 .crumbs{font-size:13px;color:var(--mute)}
+.crumbs a{color:var(--skyd)}
+.meter{display:block;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:var(--mute);font-size:13px}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.exc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.exc summary::-webkit-details-marker{display:none}
+.figs .card{padding:14px 16px}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .step{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;min-height:40px}
 .step b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font-weight:600;font-size:13px}
@@ -140,7 +150,7 @@ textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12p
 <div class="app">
   <nav class="nav" aria-label="Main">
     <div class="brand">Red Mesa Operating<small>Owner desk</small></div>
-    <a href="#ask">Home</a><a href="#ask">Wells</a><a href="#ask" id="navown" class="on">Owners</a><a href="#ask">Leases</a><a href="#ask">Revenue</a><a href="#ask">Reports</a><a href="#approvals" data-view="inbox" id="navap">Approvals<span class="badge" id="apb"></span></a>
+    <a href="#home" data-view="home" data-nav="home">Home</a><a href="#wells" data-view="wells" data-nav="wells">Wells</a><a href="#owners" data-view="owners" data-nav="owners">Owners</a><a href="#leases" data-view="leases" data-nav="leases">Leases</a><a href="#revenue" data-view="revenue" data-nav="revenue">Revenue</a><a href="#reports" data-view="reports" data-nav="reports">Reports</a><a href="#approvals" data-view="inbox" data-nav="inbox">Approvals<span class="badge" id="apb"></span></a>
     <div class="sp"></div>
     <div class="who" id="who">Dana Ruiz · Revenue accounting</div>
   </nav>
@@ -154,8 +164,8 @@ const $=s=>document.querySelector(s);
 const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STEPS=['ask','trace','explain','act'];
 const NAMES=['Ask','Trace','Explain','Act'];
-const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false};
-const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false};
+const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null};
+const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null};
 
 const HIST=[['May',1198.40],['Jun',1251.10],['Jul',1230.85],['Aug',1302.20],['Sep',1284.50],['Oct',1002.71]];
 
@@ -186,7 +196,7 @@ function stepper(){
   return `<div class="steps" role="tablist">${NAMES.map((n,i)=>`<button class="step ${i===st.step?'on':''} ${i<st.step?'done':''}" data-go="${i}" ${i>st.reached?'disabled':''} role="tab" aria-selected="${i===st.step}"><b>${i<st.step?'✓':i+1}</b><span>${n}</span></button>`).join('')}</div>`;
 }
 function header(){
-  return `<div class="crumbs">Owners / Margaret Ellison</div>
+  return `<div class="crumbs"><a href="#owners" data-view="owners">Owners</a> / Margaret Ellison</div>
   <div class="head"><div><h1>Margaret Ellison</h1>
   <div class="owner-meta"><span>Royalty owner · OWN-20417</span><span>Hartley Ranch lease LSE-8812, Tract 3</span><span>Well Hartley 14-2H</span></div></div>
   <div class="muted">Inquiry opened today by phone</div></div>${stepper()}`;
@@ -348,15 +358,188 @@ function vInbox(){
   </div>
   ${ux(['Jakob\'s Law: a familiar inbox pattern, list on the left and detail on the right, like email or ticket queues.','The approver sees what the AI checked and what it left out before reading the message, so approval is a real review, not a rubber stamp.','Fitts\'s Law: Approve is the large primary button; sending back needs a comment, so the more costly path takes deliberate effort.','Zeigarnik Effect: the badge on Approvals keeps open requests visible until they are handled.'])}`;
 }
+const WELLS=[
+ {id:'h142',n:'Hartley 14-2H',lease:'8812',m:[17980,18210,18050,18390,18420,16762],flag:'Shut-in Aug 11 to 13',ev:[['Aug 11 to 13','Shut-in for ESP pump repair'],['Aug 14','Back online at normal rate']],q:'Why did August volumes drop?',a:'About 1,650 bbl of the 1,658 bbl drop comes from the three-day shut-in (Aug 11 to 13) for an ESP pump repair. The other 28 days ran within 1% of July\'s daily rate.',src:'Daily production PRD-14-2H-2608, field event log'},
+ {id:'h151',n:'Hartley 15-1H',lease:'8812',m:[13410,13250,13120,13060,12980,12655],flag:'',ev:[['Aug','No events logged']],q:'Is this decline normal?',a:'Yes. August is 2.5% below July, in line with this well\'s steady 1 to 3% monthly decline since March. No events were logged.',src:'Daily production PRD-15-1H-2608'},
+ {id:'p3',n:'Pecos Bend 3H',lease:'9034',m:[20850,21020,21400,21180,21300,21890],flag:'Volume differs from purchaser statement',ev:[['Aug 31','Run ticket 88412 (250 bbl) recorded'],['Sep 2','Run ticket posted by purchaser']],q:'Why don\'t production and the purchaser statement match?',a:'Production shows 21,890 bbl; the purchaser statement shows 21,640 bbl. The 250 bbl gap matches run ticket 88412, recorded Aug 31 but posted by the purchaser Sep 2. Likely timing; it should true up on the September statement.',src:'Daily production PRD-P3-2608, purchaser statement MKT-OIL-2608, run ticket 88412'},
+ {id:'p4',n:'Pecos Bend 4H',lease:'9034',m:[10420,10260,10110,10010,9870,9640],flag:'',ev:[['Aug','No events logged']],q:'How does this compare to 3H?',a:'4H declined 2.3% in August while 3H rose 2.8%. 3H had a choke change in June; 4H has had no changes this year.',src:'Daily production PRD-P4-2608, PRD-P3-2608'},
+ {id:'c71',n:'Caddo Draw 7-1',lease:'7720',m:[6050,6120,6210,6330,6410,6980],flag:'Condensate sales unpriced',ev:[['Aug 9','Workover completed'],['Aug 30','120 bbl condensate sold, no price posted']],q:'Why did volumes rise?',a:'The Aug 9 workover lifted daily output about 9%. Separately, 120 bbl of condensate sold in August has no price posted yet, so its revenue is on hold.',src:'Daily production PRD-C71-2608, workover report WO-2271'},
+ {id:'m2',n:'Mesa Flats 2H',lease:'7720',m:[15780,15650,15500,15360,15220,14990],flag:'',ev:[['Aug','No events logged']],q:'Is this decline normal?',a:'Yes. August is 1.5% below July, consistent with its trend since March.',src:'Daily production PRD-M2-2608'}
+];
+const LEASES=[
+ {id:'8812',n:'Hartley Ranch',code:'LSE-8812',county:'Reeves County, TX',tracts:[['Tract 1','200.00','200.00',''],['Tract 2','160.00','160.00',''],['Tract 3','160.00','160.00 → 152.00','Corrected Aug 3']],owners:24,linked:96,gaps:[['rv','3 Tract 3 owners have decimals that no longer match their division orders','Margaret Ellison, Hollis Family Trust, J. & R. Castillo'],['lk','2026 title opinion for Tract 3 is restricted to the Land team','Visible to Land only']]},
+ {id:'9034',n:'Pecos Bend',code:'LSE-9034',county:'Reeves County, TX',tracts:[['Tract 1','320.00','320.00',''],['Tract 2','160.00','160.00','']],owners:41,linked:99,gaps:[['rv','Run ticket 88412 not yet on the purchaser statement','Expected to post in September']]},
+ {id:'7720',n:'Caddo Draw',code:'LSE-7720',county:'Pecos County, TX',tracts:[['Tract 1','240.00','240.00',''],['Tract 2','80.00','76.50','']],owners:17,linked:88,gaps:[['rv','2 owners are missing tax IDs','Payments go to suspense until received'],['rv','Gathering agreement GA-131 is not linked to its wells','Deductions can\'t be traced on these wells'],['rv','Condensate sales on Caddo Draw 7-1 have no price','120 bbl in August']]}
+];
+const OWNERS=[
+ {id:'ellison',n:'Margaret Ellison',type:'Royalty',lease:'8812',pay:1002.71,chg:-21.9,flags:[['rv','Inquiry open'],['rv','Decimal mismatch']]},
+ {id:'greer',n:'Thomas Greer',type:'Royalty',lease:'9034',pay:812.40,chg:1.2,flags:[]},
+ {id:'hollis',n:'Hollis Family Trust',type:'Royalty',lease:'8812',pay:2410.05,chg:-6.1,flags:[['rv','Decimal mismatch']]},
+ {id:'avery',n:'Avery Minerals LLC',type:'Override',lease:'9034',pay:5880.10,chg:0.4,flags:[]},
+ {id:'castillo',n:'J. & R. Castillo',type:'Royalty',lease:'8812',pay:356.22,chg:-5.4,flags:[['rv','Decimal mismatch']]},
+ {id:'pruitt',n:'Pruitt Land Co.',type:'Royalty',lease:'7720',pay:0,chg:null,flags:[['lk','In suspense: missing tax ID']]}
+];
+const MONTHS=['Mar','Apr','May','Jun','Jul','Aug'];
+const nf=n=>n.toLocaleString('en-US');
+const pct=n=>n==null?'':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
+const ftag=([k,t])=>`<span class="tag ${k==='rv'?'rv':k==='ok'?'ok':'lk'}">${t}</span>`;
+const leaseOf=id=>LEASES.find(l=>l.id===id);
+
+function pageHead(title,sub,crumb){return `<div class="crumbs">${crumb||title}</div><div class="head"><div><h1>${title}</h1>${sub?`<div class="owner-meta">${sub}</div>`:''}</div></div>`}
+
+function vHome(){
+  const ap=st.sent&&!st.dec?1:0;
+  const att=[
+    {tag:['rv','Owner inquiry'],t:'Margaret Ellison asked why her October payment dropped 22%',m:'Phoned in today · Hartley Ranch',act:'start',btn:'Start walkthrough'},
+    {tag:['rv','Context health'],t:'Tract 3 acreage change affects 3 owners with no new division orders',m:'Found by Qnect IQ · Hartley Ranch LSE-8812',act:'lease:8812',btn:'Open lease'},
+    {tag:['rv','Reconciliation'],t:'Pecos Bend 3H volume differs from the purchaser statement by 250 bbl',m:'August close · likely timing',act:'revenue',btn:'Review'},
+    {tag:['lk','Production event'],t:'Hartley 14-2H was shut in Aug 11 to 13 for a pump repair',m:'Field ops · affects 24 owner payments',act:'well:h142',btn:'Open well'}
+  ];
+  return `${pageHead('Good afternoon, Dana','<span>Revenue accounting · August production, October payments</span>','Home')}
+  <div class="figs">
+    <div class="card"><div class="muted">Open owner inquiries</div><div class="fig-num">7</div></div>
+    <div class="card"><div class="muted">August close exceptions</div><div class="fig-num">4</div></div>
+    <div class="card"><div class="muted">Approvals waiting</div><div class="fig-num">${ap}</div></div>
+    <div class="card"><div class="muted">AI credits, November</div><div class="fig-num nowrap">1,240 <span class="muted">/ 2,000</span></div></div>
+  </div>
+  <div class="grid">
+    <section class="card plain"><h2>Needs your attention</h2>
+      <div class="items" style="margin-top:12px">${att.map(a=>`<div class="item" style="cursor:default"><span class="top">${ftag(a.tag)}<button class="btn sec" data-act="${a.act}" style="min-height:38px;padding:6px 14px">${a.btn}</button></span><b>${a.t}</b><span class="muted">${a.m}</span></div>`).join('')}</div>
+    </section>
+    <section class="card"><h2>Ask across your records</h2>
+      <p class="muted" style="margin:6px 0 0">Land, Production and Accounting, limited to what you can access.</p>
+      <div class="chips" style="flex-direction:column;align-items:flex-start">${['Which owners had a payment drop over 10% this month?','Which wells were shut in during August?','What is in suspense and why?'].map(q=>`<button class="chip" data-hq="${q}">${q}</button>`).join('')}</div>
+      <div id="hans"></div>
+    </section>
+  </div>
+  ${ux(['Zeigarnik Effect: open work sits at the top of Home, so nothing unfinished gets lost.','Hick\'s Law: four ranked items, each with one clear next action.','The context health item is proactive: Qnect IQ found the Tract 3 problem before more owners called.'])}`;
+}
+const HANS={
+ 'Which owners had a payment drop over 10% this month?':'One owner: Margaret Ellison, down 21.9%. Hollis Family Trust (−6.1%) and J. & R. Castillo (−5.4%) dropped less, but all three share the Tract 3 decimal change.',
+ 'Which wells were shut in during August?':'One: Hartley 14-2H, Aug 11 to 13, for an ESP pump repair. It affects 24 owner payments on Hartley Ranch.',
+ 'What is in suspense and why?':'Pruitt Land Co. on Caddo Draw is in suspense because its tax ID is missing; payments resume once it is received. One other Caddo Draw owner is also missing a tax ID but has not yet hit suspense.'
+};
+
+function vWells(){
+  const w=WELLS.find(x=>x.id===st.well)||WELLS[0];
+  const max=Math.max(...w.m);const jul=w.m[4],aug=w.m[5];const c=(aug-jul)/jul*100;
+  return `${pageHead('Wells','<span>6 wells · oil sold, August production</span>')}
+  <div class="inbox">
+    <section class="items" aria-label="Wells">${WELLS.map(x=>{const cc=(x.m[5]-x.m[4])/x.m[4]*100;return `<button class="item ${x.id===w.id?'on':''}" data-well="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap ${cc<-5?'down':''}">${pct(cc)}</span></span><span class="muted">${leaseOf(x.lease).n} · ${nf(x.m[5])} bbl</span>${x.flag?`<span>${ftag(['rv',x.flag])}</span>`:''}</button>`}).join('')}</section>
+    <section class="card plain">
+      <div class="row" style="justify-content:space-between"><h2>${w.n}</h2><button class="btn sec" data-act="lease:${w.lease}" style="min-height:38px;padding:6px 14px">${leaseOf(w.lease).code}</button></div>
+      <div class="figs" style="margin-top:12px"><div><div class="muted">August oil sold</div><div class="fig-num nowrap">${nf(aug)} bbl</div></div><div><div class="muted">vs July</div><div class="fig-num nowrap ${c<-5?'down':''}">${pct(c)}</div></div></div>
+      <div class="hist">${w.m.map((v,i)=>`<div class="hb ${i===5&&c<-5?'hot':''}"><span class="nowrap val">${(v/1000).toFixed(1)}k</span><i style="height:${(v/max*100).toFixed(1)}%"></i><span>${MONTHS[i]}</span></div>`).join('')}</div>
+      <div class="sec-h">Events</div>
+      <ul class="facts">${w.ev.map(e=>`<li><span class="tag lk nowrap">${e[0]}</span><span>${e[1]}</span></li>`).join('')}</ul>
+      <div class="sec-h">Ask about this well</div>
+      <button class="chip" data-wq="1">${w.q}</button>
+      ${st.wq===w.id?`<div class="card" style="margin-top:10px;padding:12px 14px"><p style="margin:0 0 6px">${w.a}</p><span class="muted">Sources: ${w.src}</span></div>`:''}
+    </section>
+  </div>
+  ${ux(['Law of Proximity: the list and the selected well sit side by side, so comparing wells takes one click each.','Von Restorff Effect: only wells with a real issue carry an orange flag.','Answers name their sources inline, the same pattern as the owner walkthrough, so users learn one way to trust results.'])}`;
+}
+
+function vOwners(){
+  const o=OWNERS.find(x=>x.id===st.owner)||OWNERS[0];
+  const l=leaseOf(o.lease);
+  return `${pageHead('Owners','<span>6 owners shown · October payments</span>')}
+  <div class="inbox">
+    <section class="items" aria-label="Owners">${OWNERS.map(x=>`<button class="item ${x.id===o.id?'on':''}" data-owner="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap ${x.chg!=null&&x.chg<-5?'down':''}">${x.chg==null?'On hold':pct(x.chg)}</span></span><span class="muted">${x.type} · ${leaseOf(x.lease).n}</span>${x.flags.length?`<span class="row" style="gap:6px">${x.flags.map(ftag).join('')}</span>`:''}</button>`).join('')}</section>
+    <section class="card plain">
+      <h2>${o.n}</h2>
+      <div class="owner-meta"><span>${o.type} owner</span><span>${l.n} ${l.code}</span></div>
+      <div class="figs" style="margin-top:12px"><div><div class="muted">October payment</div><div class="fig-num nowrap">${o.pay?money(o.pay):'On hold'}</div></div><div><div class="muted">vs September</div><div class="fig-num nowrap ${o.chg!=null&&o.chg<-5?'down':''}">${o.chg==null?'In suspense':pct(o.chg)}</div></div></div>
+      ${o.flags.length?`<div class="row" style="margin-top:12px;gap:6px">${o.flags.map(ftag).join('')}</div>`:''}
+      ${o.id==='ellison'?`<p style="margin-top:14px">She phoned today asking why her October payment dropped. This is the full walkthrough.</p><button class="btn" data-act="start">Open owner record</button>`:
+        o.flags.some(f=>f[1]==='Decimal mismatch')?`<p style="margin-top:14px">Same Tract 3 decimal change as Margaret Ellison, with no new division order. Qnect IQ grouped these so Land can fix all three at once.</p><button class="btn sec" data-act="lease:8812">Open Hartley Ranch</button>`:
+        o.id==='pruitt'?`<p style="margin-top:14px">Payments are held until a tax ID is received. A letter request went out Oct 2.</p>`:`<p class="muted" style="margin-top:14px">No issues this month.</p>`}
+      <p class="muted">Only Margaret Ellison has the full Ask, Trace, Explain, Act walkthrough in this demo.</p>
+    </section>
+  </div>
+  ${ux(['Jakob\'s Law: a standard list-detail pattern for records.','Flags group related problems: three owners share one root cause, so one fix covers all of them.'])}`;
+}
+
+function vLeases(){
+  const l=LEASES.find(x=>x.id===st.lease)||LEASES[0];
+  const lw=WELLS.filter(w=>w.lease===l.id);
+  return `${pageHead('Leases','<span>3 leases · context health shows how well each lease\'s records are connected</span>')}
+  <div class="inbox">
+    <section class="items" aria-label="Leases">${LEASES.map(x=>`<button class="item ${x.id===l.id?'on':''}" data-lease="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap">${x.linked}% linked</span></span><span class="muted">${x.code} · ${x.owners} owners · ${x.gaps.length} gap${x.gaps.length>1?'s':''}</span><span class="meter"><i style="width:${x.linked}%;background:${x.linked<95?'var(--org)':'var(--ok)'}"></i></span></button>`).join('')}</section>
+    <section class="card plain">
+      <h2>${l.n} <span class="muted" style="font-weight:500">${l.code}</span></h2>
+      <div class="owner-meta"><span>${l.county}</span><span>${lw.length} wells</span><span>${l.owners} owners</span></div>
+      <div class="sec-h">Context health</div>
+      <div class="row" style="gap:14px"><span class="fig-num">${l.linked}%</span><span class="muted" style="flex:1;min-width:12em">of owners, tracts, wells, contracts and payments on this lease are linked across Land, Production and Accounting.</span></div>
+      <div class="meter" style="margin-top:8px"><i style="width:${l.linked}%;background:${l.linked<95?'var(--org)':'var(--ok)'}"></i></div>
+      <div class="sec-h">Gaps to fix</div>
+      <ul class="facts">${l.gaps.map(g=>`<li><span class="tag ${g[0]==='rv'?'rv':'lk'}">${g[0]==='rv'?'Needs review':'No access'}</span><span><b>${g[1]}</b><br><span class="muted">${g[2]}</span></span></li>`).join('')}</ul>
+      ${l.id==='8812'?`<div class="row" style="margin-top:12px"><button class="btn warn" id="bulk" ${st.bulk?'disabled':''}>${st.bulk?'Task DO-4472 created for 3 owners':'Create one review task for all 3 owners'}</button></div>`:''}
+      <div class="sec-h">Tracts</div>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Tract</th><th class="n">Gross acres</th><th class="n">Net acres</th><th>Note</th></tr></thead><tbody>${l.tracts.map(t=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n nowrap">${t[2]}</td><td>${t[3]?ftag(['rv',t[3]]):''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="sec-h">Wells</div>
+      <div class="row">${lw.map(w=>`<button class="chip" data-act="well:${w.id}">${w.n}</button>`).join('')}</div>
+    </section>
+  </div>
+  ${ux(['Context health turns "the AI got it wrong" into a fixable data task an admin can see and own.','Goal-Gradient Effect: a percent-linked meter per lease shows progress toward clean, connected data.','Batch action: one review task fixes the shared root cause instead of three separate tickets.'])}`;
+}
+
+const EXC=[
+ {t:'Decimal changed without a new division order',d:'3 owners · Tract 3, Hartley Ranch',a:'A Tract 3 acreage correction on Aug 3 lowered net acres from 160.00 to 152.00. Three owners\' decimals changed, but no new division orders were issued and no owner notices were found. October payments to these owners are $112.40 lower in total because of it.',c:'Needs review',act:'lease:8812',btn:'Open lease'},
+ {t:'Production and purchaser volumes differ',d:'Pecos Bend 3H · 250 bbl',a:'The gap matches run ticket 88412, recorded Aug 31 and posted by the purchaser Sep 2. Likely timing; expect it to true up on the September statement. No owner impact if it does.',c:'Likely timing',act:'well:p3',btn:'Open well'},
+ {t:'Unpriced condensate sales',d:'Caddo Draw 7-1 · 120 bbl',a:'Condensate sold Aug 30 has no posted price, so about $7,400 of revenue is held. The purchaser usually posts condensate prices within 10 days of month end.',c:'Needs review',act:'well:c71',btn:'Open well'},
+ {t:'Owner in suspense',d:'Pruitt Land Co. · Caddo Draw',a:'Missing tax ID. A request letter went out Oct 2. Payments release automatically once the tax ID is entered.',c:'Confirmed',act:'owner:pruitt',btn:'Open owner'}
+];
+function vRevenue(){
+  return `${pageHead('Revenue','<span>August production · October payments</span>','Revenue / Month close')}
+  <div class="figs">
+    <div class="card"><div class="muted">Owners paid</div><div class="fig-num">1,284</div></div>
+    <div class="card"><div class="muted">Distributed</div><div class="fig-num nowrap">$1.92M</div></div>
+    <div class="card"><div class="muted">Exceptions</div><div class="fig-num down">4</div></div>
+    <div class="card"><div class="muted">Revenue held</div><div class="fig-num nowrap">$8,540</div></div>
+  </div>
+  <section class="card plain"><h2>Close exceptions, explained</h2><p class="muted" style="margin:6px 0 12px">Each exception comes with a draft explanation from the linked records. Open one to see it.</p>
+    <div class="items">${EXC.map((e,i)=>`<details class="item exc" ${st.exc===i?'open':''} data-exc="${i}"><summary class="top"><span><b>${e.t}</b><br><span class="muted">${e.d}</span></span>${ftag([e.c==='Confirmed'?'ok':e.c==='Likely timing'?'lk':'rv',e.c])}</summary><p style="margin:10px 0">${e.a}</p><button class="btn sec" data-act="${e.act}" style="min-height:38px;padding:6px 14px">${e.btn}</button></details>`).join('')}</div>
+  </section>
+  ${ux(['Progressive disclosure: the list stays scannable; each explanation opens in place.','"Likely timing" is its own status, so a probable explanation is never shown as confirmed.','This is the reconciliation use case from the launch, connected to the same records as the owner walkthrough.'])}`;
+}
+
+const USE=[['Owner payment questions',520,180],['Close exceptions',410,96],['Production questions',230,88],['Lease and title lookups',80,54]];
+function vReports(){
+  const max=Math.max(...USE.map(u=>u[1]));
+  return `${pageHead('Reports','<span>AI usage and value · November 2026 to date</span>','Reports / AI usage and value')}
+  <div class="figs">
+    <div class="card"><div class="muted">Credits used</div><div class="fig-num nowrap">1,240 <span class="muted">/ 2,000</span></div></div>
+    <div class="card"><div class="muted">Tasks resolved</div><div class="fig-num">418</div></div>
+    <div class="card"><div class="muted">Credits per resolved task</div><div class="fig-num">2.97</div></div>
+    <div class="card"><div class="muted">Answers marked correct</div><div class="fig-num">96%</div></div>
+  </div>
+  <div class="grid">
+    <section class="card plain"><h2>Owner questions use the most credits and resolve the most work</h2>
+      <p class="muted" style="margin:6px 0 12px">Credits used and tasks resolved, by workflow</p>
+      <div class="wf">${USE.map(u=>`<div class="wr"><span>${u[0]}</span><div class="track"><div class="bar" style="left:0;width:${(u[1]/max*100).toFixed(1)}%;background:var(--skyd)"></div></div><span class="v">${nf(u[1])} cr</span></div><div class="muted" style="margin:-4px 0 4px">${u[2]} resolved · ${(u[1]/u[2]).toFixed(1)} credits each</div>`).join('')}</div>
+    </section>
+    <section class="card"><h2>Time saved</h2>
+      <div class="figs" style="margin-top:12px"><div><div class="muted">Median per owner inquiry</div><div class="fig-num nowrap">6 min</div><div class="muted">was 28 min</div></div><div><div class="muted">Hours saved</div><div class="fig-num">66</div><div class="muted">180 inquiries × 22 min</div></div></div>
+      <div class="sec-h">Standard reports</div>
+      <div class="items">${['Owner statements','Revenue distribution','Suspense aging','Severance tax'].map(r=>`<button class="item" data-rep="1"><b>${r}</b></button>`).join('')}</div>
+    </section>
+  </div>
+  <p class="muted">Sample figures for the demo. The 28-minute baseline is an assumption to validate.</p>
+  ${ux(['Credits sit next to outcomes, so customers see value, not just a bill. This supports renewal and pricing conversations.','The finding is the chart title, so the main point lands before anyone reads the bars.'])}`;
+}
+
 const VIEWS=[vAsk,vTrace,vExplain,vAct];
+const PAGES={home:vHome,wells:vWells,owners:vOwners,leases:vLeases,revenue:vRevenue,reports:vReports,inbox:vInbox};
 function render(){
   const inbox=st.view==='inbox';
-  $('#main').innerHTML=inbox?vInbox():VIEWS[st.step]();
-  $('#navap').classList.toggle('on',inbox);$('#navown').classList.toggle('on',!inbox);
+  $('#main').innerHTML=st.view==='flow'?VIEWS[st.step]():PAGES[st.view]();
+  const nk=st.view==='flow'?'owners':st.view;
+  document.querySelectorAll('.nav a[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nk));
   $('#who').textContent=inbox?'Luis Ortega · Revenue supervisor':'Dana Ruiz · Revenue accounting';
   $('#apb').textContent=st.sent&&!st.dec?'1':'';
   window.scrollTo(0,0)}
-function view(v){st.view=v;const h=v==='inbox'?'#approvals':'#'+STEPS[st.step];if(location.hash!==h)history.replaceState(null,'',h);render()}
+function view(v){st.view=v;const h=v==='inbox'?'#approvals':v==='flow'?'#'+STEPS[st.step]:'#'+v;if(location.hash!==h)history.replaceState(null,'',h);render()}
 function go(i,adv){st.view='flow';if(adv&&i===st.reached+1)st.reached=i;if(i>st.reached)return;st.step=i;if(location.hash!=='#'+STEPS[i])history.replaceState(null,'','#'+STEPS[i]);render()}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
 
@@ -388,20 +571,27 @@ document.addEventListener('click',e=>{
   if(t.id==='dwx'){closeSrc();return}
   if(t.id==='send'){if(!st.sent){st.msg=$('#msg').value;st.dec=null}st.sent=true;render();toast('Queued for supervisor approval (simulated).');return}
   if(t.id==='task'){st.task=true;render();toast('Task DO-4471 created for Division orders (simulated).');return}
-  if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH);go(0);toast('Demo restarted.');return}
+  if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH);view('home');toast('Demo restarted.');return}
+  if(t.dataset.act){const [k,v]=t.dataset.act.split(':');if(k==='start'){go(0)}else if(k==='lease'){st.lease=v;view('leases')}else if(k==='well'){st.well=v;st.wq=null;view('wells')}else if(k==='owner'){st.owner=v;view('owners')}else view(k);return}
+  if(t.dataset.well){st.well=t.dataset.well;st.wq=null;render();return}
+  if(t.dataset.owner){st.owner=t.dataset.owner;render();return}
+  if(t.dataset.lease){st.lease=t.dataset.lease;render();return}
+  if(t.dataset.wq){st.wq=st.well;render();return}
+  if(t.id==='bulk'){st.bulk=true;render();toast('Task DO-4472 created for Division orders, covering 3 owners (simulated).');return}
+  if(t.dataset.hq){$('#hans').innerHTML=`<div class="card plain" style="margin-top:10px;padding:12px 14px"><p style="margin:0">${HANS[t.dataset.hq]}</p></div>`;return}
+  if(t.dataset.rep){toast('Standard reports are not built in this prototype.');return}
   if(t.dataset.view){e.preventDefault();view(t.dataset.view);return}
   if(t.dataset.sel){st.sel=t.dataset.sel;st.edit=false;render();return}
   if(t.id==='editmsg'){st.edit=true;render();return}
   if(t.id==='approve'){if(st.edit){st.msg=$('#amsg').value;st.edit=false}st.dec='approved';render();toast('Approved. Sent to the owner and saved to her history (simulated).');return}
   if(t.id==='ret'){const c=$('#cmt').value.trim();if(!c){toast('Add a comment so Dana knows what to change.');$('#cmt').focus();return}st.comment=c;st.dec='returned';render();toast('Sent back to Dana with your comment (simulated).');return}
   if(t.dataset.undo){st.dec=null;render();return}
-  if(t.tagName==='A'&&t.closest('.nav')){e.preventDefault();toast('Only the Owners screen is built in this prototype.')}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();runAsk()}});
 document.addEventListener('change',e=>{if(e.target.id==='hold'){st.hold=e.target.checked;$('#msg').value=draft()}});
 $('#dwbg').addEventListener('click',closeSrc);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSrc()});
-function fromHash(){if(location.hash==='#approvals'){st.view='inbox';render();return}st.view='flow';const i=STEPS.indexOf(location.hash.slice(1));if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
+function fromHash(){const h=location.hash.slice(1);if(h==='approvals'){st.view='inbox';render();return}if(PAGES[h]&&h!=='inbox'){st.view=h;render();return}const i=STEPS.indexOf(h);if(i<0){st.view='home';render();return}st.view='flow';if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
 window.addEventListener('hashchange',fromHash);
 fromHash();
 }
