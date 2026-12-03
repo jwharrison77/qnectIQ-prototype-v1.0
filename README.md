@@ -4,6 +4,10 @@ A clickable concept prototype by Jeremy Harrison showing how a contextual AI lay
 
 **Live demo:** https://jwharrison77.github.io/qnectIQ-prototype-v1.0/
 
+## Who it's for
+
+The prototype is an internal workspace for an operator's revenue and owner relations staff (the operator is Quorum's customer). You view it as Dana Ruiz, a revenue accountant, or as Luis Ortega, her supervisor, in Approvals. Owners never log in; they call or email, and Dana answers using the tool.
+
 ## The app
 
 - **Home:** a ranked "needs your attention" queue that starts the walkthrough.

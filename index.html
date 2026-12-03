@@ -168,10 +168,10 @@ textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12p
 </head>
 <body>
 <a class="skip" href="#main" id="skip">Skip to main content</a>
-<header class="concept"><span>Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</span><button class="restart" data-restart="1" type="button"><span aria-hidden="true">↺</span> Restart demo</button></header>
+<header class="concept"><span>Concept prototype for Qnect IQ by Jeremy Harrison. Fictional data; not a Quorum Software product. <b id="viewas">You're viewing as Dana Ruiz, a revenue accountant at the operator.</b></span><button class="restart" data-restart="1" type="button"><span aria-hidden="true">↺</span> Restart demo</button></header>
 <div class="app">
   <nav class="nav" aria-label="Main">
-    <div class="brand">Red Mesa Operating<small>Owner desk</small></div>
+    <div class="brand">Red Mesa Operating<small>Revenue and owner relations</small></div>
     <ul class="navl"><li><button type="button" class="navb" data-view="home" data-nav="home">Home</button></li><li><button type="button" class="navb" data-view="wells" data-nav="wells">Wells</button></li><li><button type="button" class="navb" data-view="owners" data-nav="owners">Owners</button></li><li><button type="button" class="navb" data-view="leases" data-nav="leases">Leases</button></li><li><button type="button" class="navb" data-view="revenue" data-nav="revenue">Revenue</button></li><li><button type="button" class="navb" data-view="reports" data-nav="reports">Reports</button></li><li><button type="button" class="navb" data-view="inbox" data-nav="inbox" id="navap">Approvals<span class="badge" id="apb" aria-hidden="true"></span><span class="sr-only" id="aps"></span></button></li></ul>
     <div class="sp"></div>
     <div class="who" id="who">Dana Ruiz · Revenue accounting</div>
@@ -647,6 +647,7 @@ function render(top){
   const nk=st.view==='flow'?'owners':st.view;
   document.querySelectorAll('.nav [data-nav]').forEach(a=>{if(a.dataset.nav===nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#who').textContent=inbox?'Luis Ortega · Revenue supervisor':'Dana Ruiz · Revenue accounting';
+  $('#viewas').textContent=inbox?'You\'re viewing as Luis Ortega, a revenue supervisor at the operator.':'You\'re viewing as Dana Ruiz, a revenue accountant at the operator.';
   $('#apb').textContent=st.sent&&!st.dec?'1':'';
   const h1=document.querySelector('main h1');document.title=(h1?h1.textContent+' · ':'')+'Explain This Payment';
   if(top){window.scrollTo(0,0);if(h1&&booted)h1.focus({preventScroll:true})}
