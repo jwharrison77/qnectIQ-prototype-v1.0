@@ -48,6 +48,9 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .days{font:600 26px/1 Outfit,sans-serif;display:flex;flex-direction:column}
 .days small{font:500 12px Inter,sans-serif;color:var(--mute);margin-top:2px}
 @container (max-width:480px){.item.rad{grid-template-columns:3.8em minmax(0,1fr)}.item.rad .tag{grid-column:2;justify-self:start}}
+.wr.wbtn{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:2px 4px;text-align:left;font:inherit;min-height:34px}
+.wr.wbtn:hover,.wr.wbtn.on{border-color:var(--line);background:var(--panel)}
+.drill{margin:0 0 6px 12px;padding:8px 12px;border-left:3px solid var(--sky);display:flex;flex-direction:column;gap:4px;font-size:14px}
 .exc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .exc summary::-webkit-details-marker{display:none}
 .figs .card{padding:14px 16px}
@@ -168,8 +171,8 @@ const $=s=>document.querySelector(s);
 const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STEPS=['ask','trace','explain','act'];
 const NAMES=['Ask','Trace','Explain','Act'];
-const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{}};
-const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{}};
+const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null};
+const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null};
 
 const HIST=[['May',1198.40],['Jun',1251.10],['Jul',1230.85],['Aug',1302.20],['Sep',1284.50],['Oct',1002.71]];
 
@@ -379,7 +382,7 @@ const OWNERS=[
  {id:'ellison',n:'Margaret Ellison',type:'Royalty',lease:'8812',pay:1002.71,chg:-21.9,flags:[['rv','Inquiry open'],['rv','Decimal mismatch']]},
  {id:'greer',n:'Thomas Greer',type:'Royalty',lease:'9034',pay:812.40,chg:1.2,flags:[]},
  {id:'hollis',n:'Hollis Family Trust',type:'Royalty',lease:'8812',pay:2410.05,chg:-6.1,flags:[['rv','Decimal mismatch']]},
- {id:'avery',n:'Avery Minerals LLC',type:'Override',lease:'9034',pay:5880.10,chg:0.4,flags:[]},
+ {id:'avery',n:'Avery Minerals LLC',type:'Override',lease:'9034',pay:5880.10,chg:0.4,flags:[['lk','5 wells · 3 contacts']]},
  {id:'castillo',n:'J. & R. Castillo',type:'Royalty',lease:'8812',pay:356.22,chg:-5.4,flags:[['rv','Decimal mismatch']]},
  {id:'pruitt',n:'Pruitt Land Co.',type:'Royalty',lease:'7720',pay:0,chg:null,flags:[['lk','In suspense: missing tax ID']]}
 ];
@@ -453,13 +456,71 @@ function vWells(){
   ${ux(['Law of Proximity: the list and the selected well sit side by side, so comparing wells takes one click each.','Von Restorff Effect: only wells with a real issue carry an orange flag.','Answers name their sources inline, the same pattern as the owner walkthrough, so users learn one way to trust results.'])}`;
 }
 
+const AVERY={
+ code:'OWN-30552',phone:'555-0187',
+ wells:[
+  {w:'h142',sep:1592.70,oct:1180.40,dr:[['Volume (3-day shut-in)',-285.40],['Price',-126.90]]},
+  {w:'h151',sep:1103.30,oct:905.20,dr:[['Volume',-27.60],['Price',-170.50]]},
+  {w:'p3',sep:1670.40,oct:2210.60,dr:[['Volume',45.70],['Price',-142.30],['Prior-period adjustment (July run tickets)',636.80]]},
+  {w:'p4',sep:798.30,oct:702.30,dr:[['Volume',-18.40],['Price',-77.60]]},
+  {w:'c71',sep:692.00,oct:881.60,dr:[['Volume (Aug 9 workover)',78.30],['Price',-63.10],['Gas sales began after workover',174.40]]}
+ ],
+ contacts:[
+  {id:'priya',n:'Priya Shah',role:'Land manager, Permian',scope:['8812','9034'],gets:'Lease notices for her leases',auth:'Can ask about her leases'},
+  {id:'mark',n:'Mark Ellis',role:'Controller',scope:['8812','9034','7720'],gets:'All payment statements',auth:'Can ask about all wells'},
+  {id:'jordan',n:'Jordan Avery',role:'Managing member',scope:['8812','9034','7720'],gets:'Division orders to sign',auth:'Full authority, including bank changes in writing'}
+ ]
+};
+const wellOf=id=>WELLS.find(w=>w.id===id);
+const sgn=n=>(n>0?'+':'')+money(n);
+function averyDetail(){
+  const A=AVERY;const c=A.contacts.find(x=>x.id===st.caller);
+  const scoped=c?A.wells.filter(x=>c.scope.includes(wellOf(x.w).lease)):A.wells;
+  const hidden=A.wells.length-scoped.length;
+  const sep=scoped.reduce((a,x)=>a+x.sep,0),oct=scoped.reduce((a,x)=>a+x.oct,0),d=oct-sep;
+  const big=scoped.filter(x=>Math.abs(x.oct-x.sep)>=400).length;
+  let wf='';
+  if(c&&st.ver&&st.aq==='pay'){
+    const max=Math.max(sep,oct,...(()=>{let r=sep,m=[];scoped.forEach(x=>{r+=x.oct-x.sep;m.push(r)});return m})());
+    let run=sep;
+    const rows=[`<div class="wr total"><span>${hidden?'September, wells in scope':'September payment'}</span><div class="track"><div class="bar" style="left:0;width:${(sep/max*100).toFixed(2)}%"></div></div><span class="v">${money(sep)}</span></div>`];
+    scoped.forEach(x=>{const v=x.oct-x.sep;const a=Math.min(run,run+v),b=Math.max(run,run+v);run+=v;
+      rows.push(`<button class="wr wbtn ${st.drill===x.w?'on':''}" data-drill="${x.w}"><span>${wellOf(x.w).n}</span><div class="track"><div class="bar" style="left:${(a/max*100).toFixed(2)}%;width:${Math.max((b-a)/max*100,.6).toFixed(2)}%;${v>0?'background:var(--ok)':''}"></div></div><span class="v">${sgn(v)}</span></button>`);
+      if(st.drill===x.w)rows.push(`<div class="drill">${x.dr.map(r=>`<div class="row" style="justify-content:space-between"><span>${r[0]}</span><span class="nowrap">${sgn(r[1])}</span></div>`).join('')}<span class="muted">Each line links to its source records, as in the Margaret Ellison walkthrough.</span></div>`)});
+    rows.push(`<div class="wr total"><span>${hidden?'October, wells in scope':'October payment'}</span><div class="track"><div class="bar" style="left:0;width:${(oct/max*100).toFixed(2)}%"></div></div><span class="v">${money(oct)}</span></div>`);
+    wf=`<div class="sec-h">Answer for ${c.n}</div>
+    <h3>${Math.abs(d)<100?`The total moved only ${sgn(d)}, but ${big} well${big===1?'':'s'} moved more than $400`:`The total is ${d<0?'down':'up'} ${money(Math.abs(d))} across ${scoped.length} wells`}</h3>
+    <p class="muted" style="margin:4px 0 0">Select a well to see what drove it.</p>
+    <div class="wf">${rows.join('')}</div>
+    ${hidden?`<p class="card" style="padding:10px 14px;margin-top:10px">${ftag(['lk','Outside scope'])} ${hidden} well on Caddo Draw is not shown because it is outside ${c.n.split(' ')[0]}'s scope. Mark Ellis or Jordan Avery can ask about it.</p>`:''}`;
+  }
+  if(c&&st.ver&&st.aq==='bank'){
+    wf=`<div class="card" style="margin-top:12px;padding:12px 14px">${ftag(['rv','Not allowed by phone'])}<p style="margin:8px 0 0">Bank changes for Avery Minerals need a signed request from Jordan Avery and a callback to the number on file. ${c.id==='jordan'?'Send Jordan the change form; Qnect IQ will hold the request until the callback is logged.':c.n+' is not authorized to change bank details. Qnect IQ drafted a note to Jordan Avery instead.'}</p></div>`;
+  }
+  return `<section class="card plain">
+    <h2>Avery Minerals LLC</h2>
+    <div class="owner-meta"><span>Override owner · ${A.code}</span><span>5 wells across 3 leases</span><span>3 contacts</span></div>
+    <div class="figs" style="margin-top:12px"><div><div class="muted">October payment</div><div class="fig-num nowrap">$5,880.10</div></div><div><div class="muted">vs September</div><div class="fig-num nowrap">+0.4%</div></div><div><div class="muted">Biggest well move</div><div class="fig-num nowrap">+$540.20</div></div></div>
+    <div class="sec-h">Contacts and scope</div>
+    <div class="items">${A.contacts.map(x=>`<div class="item" style="cursor:default"><span class="top"><b>${x.n}</b><span class="muted">${x.role}</span></span><span class="muted">Scope: ${x.scope.map(id=>leaseOf(id).n).join(', ')}</span><span class="muted">Receives: ${x.gets} · ${x.auth}</span></div>`).join('')}</div>
+    <div class="sec-h">Incoming call · who is calling?</div>
+    <div class="row">${A.contacts.map(x=>`<button class="chip" data-caller="${x.id}" aria-pressed="${st.caller===x.id}">${st.caller===x.id?'✓ ':''}${x.n}</button>`).join('')}</div>
+    ${c?`<div class="card" style="margin-top:12px;padding:12px 14px">
+      <b>Verify ${c.n} before answering</b>
+      <ul class="checks">${[['Calling from a number on file',A.phone],['Confirms owner number',A.code],['Confirms last payment amount','$5,880.10']].map(v=>`<li><span class="tag ${st.ver?'ok':'lk'}">${st.ver?'Passed':'To check'}</span><span>${v[0]} <span class="muted">(${v[1]})</span></span></li>`).join('')}</ul>
+      ${st.ver?`<div class="row">${[['pay','Why did our October payment change?'],['bank','Please update our bank account']].map(q=>`<button class="chip" data-aq="${q[0]}">${q[1]}</button>`).join('')}</div>`:`<button class="btn" id="verify">Mark verified</button>`}
+    </div>`:''}
+    ${wf}
+  </section>`;
+}
+
 function vOwners(){
   const o=OWNERS.find(x=>x.id===st.owner)||OWNERS[0];
   const l=leaseOf(o.lease);
   return `${pageHead('Owners','<span>6 owners shown · October payments</span>')}
   <div class="inbox">
-    <section class="items" aria-label="Owners">${OWNERS.map(x=>`<button class="item ${x.id===o.id?'on':''}" data-owner="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap ${x.chg!=null&&x.chg<-5?'down':''}">${x.chg==null?'On hold':pct(x.chg)}</span></span><span class="muted">${x.type} · ${leaseOf(x.lease).n}</span>${x.flags.length?`<span class="row" style="gap:6px">${x.flags.map(ftag).join('')}</span>`:''}</button>`).join('')}</section>
-    <section class="card plain">
+    <section class="items" aria-label="Owners">${OWNERS.map(x=>`<button class="item ${x.id===o.id?'on':''}" data-owner="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap ${x.chg!=null&&x.chg<-5?'down':''}">${x.chg==null?'On hold':pct(x.chg)}</span></span><span class="muted">${x.type} · ${x.id==='avery'?'3 leases':leaseOf(x.lease).n}</span>${x.flags.length?`<span class="row" style="gap:6px">${x.flags.map(ftag).join('')}</span>`:''}</button>`).join('')}</section>
+    ${o.id==='avery'?averyDetail():`<section class="card plain">
       <h2>${o.n}</h2>
       <div class="owner-meta"><span>${o.type} owner</span><span>${l.n} ${l.code}</span></div>
       <div class="figs" style="margin-top:12px"><div><div class="muted">October payment</div><div class="fig-num nowrap">${o.pay?money(o.pay):'On hold'}</div></div><div><div class="muted">vs September</div><div class="fig-num nowrap ${o.chg!=null&&o.chg<-5?'down':''}">${o.chg==null?'In suspense':pct(o.chg)}</div></div></div>
@@ -467,10 +528,10 @@ function vOwners(){
       ${o.id==='ellison'?`<p style="margin-top:14px">She phoned today asking why her October payment dropped. This is the full walkthrough.</p><button class="btn" data-act="start">Open owner record</button>`:
         o.flags.some(f=>f[1]==='Decimal mismatch')?`<p style="margin-top:14px">Same Tract 3 decimal change as Margaret Ellison, with no new division order. Qnect IQ grouped these so Land can fix all three at once.</p><button class="btn sec" data-act="lease:8812">Open Hartley Ranch</button>`:
         o.id==='pruitt'?`<p style="margin-top:14px">Payments are held until a tax ID is received. A letter request went out Oct 2.</p>`:`<p class="muted" style="margin-top:14px">No issues this month.</p>`}
-      <p class="muted">Only Margaret Ellison has the full Ask, Trace, Explain, Act walkthrough in this demo.</p>
-    </section>
+      <p class="muted">Only Margaret Ellison has the full Ask, Trace, Explain, Act walkthrough in this demo. Avery Minerals shows a multi-well entity with contacts.</p>
+    </section>`}
   </div>
-  ${ux(['Jakob\'s Law: a standard list-detail pattern for records.','Flags group related problems: three owners share one root cause, so one fix covers all of them.'])}`;
+  ${ux(['Owner vs contact: the entity gets paid, but each contact can only see and ask about the leases in their scope.','Verify before answering: caller checks come first, and bank changes are never done by phone, which blocks a common payment fraud.','Roll-up first, then drill down: a flat total can hide large moves on individual wells.','Jakob\'s Law: a standard list-detail pattern for records.','Flags group related problems: three owners share one root cause, so one fix covers all of them.'])}`;
 }
 
 const oTag=s=>s==='risk'?'<span class="tag rv">At risk</span>':s==='ok'?'<span class="tag ok">On track</span>':'<span class="tag lk">Upcoming</span>';
@@ -601,9 +662,13 @@ document.addEventListener('click',e=>{
   if(t.id==='restart'||t.dataset.restart){closeSrc();Object.assign(st,FRESH,{susp:{}});view('home');toast('Demo restarted.');return}
   if(t.dataset.act){const [k,v]=t.dataset.act.split(':');if(k==='start'){go(0)}else if(k==='lease'){st.lease=v;view('leases')}else if(k==='well'){st.well=v;st.wq=null;view('wells')}else if(k==='owner'){st.owner=v;view('owners')}else view(k);return}
   if(t.dataset.well){st.well=t.dataset.well;st.wq=null;render();return}
-  if(t.dataset.owner){st.owner=t.dataset.owner;render();return}
+  if(t.dataset.owner){st.owner=t.dataset.owner;st.caller=null;st.ver=false;st.aq=null;st.drill=null;render();return}
   if(t.dataset.lease){st.lease=t.dataset.lease;render();return}
   if(t.dataset.wq){st.wq=st.well;render();return}
+  if(t.dataset.caller){st.caller=t.dataset.caller;st.ver=false;st.aq=null;st.drill=null;render();return}
+  if(t.id==='verify'){st.ver=true;render();return}
+  if(t.dataset.aq){st.aq=t.dataset.aq;st.drill=null;render();return}
+  if(t.dataset.drill){st.drill=st.drill===t.dataset.drill?null:t.dataset.drill;render();return}
   if(t.id==='obl'){st.obl=true;render();toast('Flagged to Planning and Land with the lease clause and schedule attached (simulated).');return}
   if(t.dataset.susp){st.susp={...st.susp,[t.dataset.susp]:true};render();toast('Drafted and sent for approval (simulated).');return}
   if(t.id==='bulk'){st.bulk=true;render();toast('Task DO-4472 created for Division orders, covering 3 owners (simulated).');return}

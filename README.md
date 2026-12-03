@@ -8,7 +8,7 @@ A clickable concept prototype by Jeremy Harrison showing how a contextual AI lay
 
 - **Home:** a ranked "needs your attention" queue that starts the walkthrough.
 - **Wells:** monthly volumes, events, and ask-about-this-well answers with sources.
-- **Owners:** owner list; Margaret Ellison opens the full walkthrough below.
+- **Owners:** owner list. Margaret Ellison opens the full walkthrough below. Avery Minerals shows a multi-well entity with contacts scoped to certain leases, caller verification, a roll-up explanation by well, and a bank-change safeguard.
 - **Leases:** an obligation radar (lease clauses checked against production and the drilling schedule), plus context health (how well each lease's records are linked) and gaps to fix.
 - **Revenue:** month-close exceptions with drafted explanations, plus a suspense and escheat clock showing which balances become reportable to the state and when.
 - **Reports:** AI usage and value, with credits shown next to tasks resolved and time saved.
