@@ -24,6 +24,16 @@ A clickable concept prototype by Jeremy Harrison showing how a contextual AI lay
 
 Each screen includes a "Why it's designed this way" note naming the UX principle behind each choice.
 
+## Accessibility
+
+Built to WCAG 2.2 AA and checked with axe-core on every screen in light and dark themes at desktop and phone widths (0 violations), plus manual checks:
+
+- Contrast of at least 4.5:1 for text and 3:1 for focus rings and form borders
+- Skip link, landmarks, page titles that change per screen, and focus moved to each new page heading
+- Full keyboard use, including a focus-trapped source drawer that returns focus when closed
+- Targets of at least 24×24 px, reflow at 320 px wide (400% zoom), and reduced motion respected
+- Form errors shown next to the field and announced to screen readers
+
 ## Notes
 
 - All operators, owners, wells and figures are fictional.

@@ -13,7 +13,7 @@
    COLOUR white ground, ink #10223a shell, sky #4fb3e8 for links and focus, orange #ff7a1a only for what needs review
    TYPE Outfit 600 for titles and figures, Inter for everything else
    LAYOUT laptop: slim shell nav left, work area right with stepper on top; phone: nav becomes a top bar, panels stack */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--panel:light-dark(#f4f7fa,#11203a);--line:light-dark(#dde4eb,#22344f);--ink:light-dark(#10223a,#e8eef5);--mute:light-dark(#53647a,#9fb0c4);--shell:#10223a;--sky:#4fb3e8;--skyd:light-dark(#1f7fb8,#7cc8f0);--org:#ff7a1a;--orgbg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#137a4a,#5fd39a);--okbg:light-dark(#e7f6ee,#12301f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--panel:light-dark(#f4f7fa,#11203a);--line:light-dark(#dde4eb,#22344f);--ink:light-dark(#10223a,#e8eef5);--mute:light-dark(#53647a,#9fb0c4);--shell:#10223a;--sky:#4fb3e8;--skyd:light-dark(#16648f,#7cc8f0);--orgt:light-dark(#a84300,#ff7a1a);--focus:light-dark(#155a85,#9fd8f7);--field:light-dark(#768598,#7d90a8);--org:#ff7a1a;--orgbg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#137a4a,#5fd39a);--okbg:light-dark(#e7f6ee,#12301f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -23,7 +23,17 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.1}
 h2{font-size:19px;line-height:1.2}
 h3{font-size:15px}
 button{font:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.concept :focus-visible{outline-color:#1a0d02}
+.nav :focus-visible{outline-color:#9fd8f7}
+h1:focus,main:focus{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:8px;border:2px solid var(--focus)}
+.skip:focus{top:8px}
+.navb{position:relative;display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:9px 10px;border-radius:8px;font-size:14px;min-height:40px}
+.navb[aria-current=page]{background:#1d3858;color:#fff}
+.linkb{background:none;border:0;padding:0;color:var(--skyd);font:inherit;text-decoration:underline;min-height:24px}
+.err{color:var(--orgt);font-size:14px;margin-top:6px}
 .concept{background:var(--org);color:#1a0d02;font-size:13px;line-height:1.35;padding:6px 16px;display:flex;justify-content:center;align-items:center;gap:8px 14px;flex-wrap:wrap;text-align:center}
 .restart{border:1px solid #1a0d02;background:#fff3e8;color:#1a0d02;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;min-height:32px;white-space:nowrap}
 .restart:hover{background:#fff}
@@ -31,8 +41,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .nav{background:var(--shell);color:#cfdbe8;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
 .brand{font-family:Outfit,sans-serif;font-weight:700;color:#fff;font-size:17px;padding:4px 10px 16px}
 .brand small{display:block;font:500 12px Inter,sans-serif;color:#8fa6bf}
-.nav a{color:inherit;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:14px}
-.nav a.on{background:#1d3858;color:#fff}
+.navl{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .nav .sp{flex:1}
 .nav .who{font-size:13px;color:#8fa6bf;padding:10px}
 main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:18px}
@@ -40,6 +49,7 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .crumbs a{color:var(--skyd)}
 .meter{display:block;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%}
+.scroll{overflow-x:auto;max-width:100%}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl th{font-weight:600;color:var(--mute);font-size:13px}
@@ -74,14 +84,14 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .nowrap{white-space:nowrap}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
 .fig-num{font-size:clamp(22px,2.6vw,28px)}
-.down{color:var(--org)}
+.down{color:var(--orgt)}
 .hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:150px;margin-top:14px}
 .hb{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
 .hb i{display:block;width:100%;max-width:44px;background:var(--skyd);border-radius:6px 6px 2px 2px;opacity:.55}
 .hb.hot i{background:var(--org);opacity:1}
 .hb.hot{color:var(--ink);font-weight:600}
 .ask{display:flex;gap:8px;margin-top:12px}
-.ask input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.ask input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid var(--field);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
 .btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;min-height:44px;background:var(--sky);color:#06213a}
 .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.warn{background:var(--org);color:#1a0d02}
@@ -107,24 +117,25 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .sys{font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--panel);color:var(--mute);white-space:nowrap}
 .tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .tag.ok{background:var(--okbg);color:var(--ok)}
-.tag.rv{background:var(--orgbg);color:var(--org)}
+.tag.rv{background:var(--orgbg);color:var(--orgt)}
 .tag.lk{background:var(--panel);color:var(--mute);border:1px dashed var(--line)}
 .answer p{margin:0 0 12px;font-size:16px;max-width:68ch}
-.cite{border:0;background:var(--panel);color:var(--skyd);font-weight:600;font-size:12px;border-radius:6px;padding:1px 6px;vertical-align:1px;min-height:22px}
+.cite{border:0;background:var(--panel);color:var(--skyd);font-weight:600;font-size:12px;border-radius:6px;padding:1px 6px;vertical-align:1px;min-height:24px;min-width:24px;margin:0 1px}
 .facts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .facts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
 .sec-h{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .fb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:13px;color:var(--mute)}
-textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12px 14px;border:1px solid var(--field);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .act{display:flex;flex-direction:column;gap:12px}
 .opt{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--sky)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--shell);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0 / .25);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 .drawer-bg{position:fixed;inset:0;background:rgb(6 18 34 / .45);display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);padding:22px;overflow:auto;transform:translateX(100%);transition:transform .22s ease}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);padding:22px;overflow:auto;display:none}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
 .open .drawer-bg{display:block}
-.open .drawer{transform:none}
+.open .drawer{display:block;animation:slidein .22s ease}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:14px 0}
 .kv dt{color:var(--mute)}
 .kv dd{margin:0}
@@ -139,34 +150,35 @@ textarea{width:100%;min-height:190px;font:15px/1.55 Inter,sans-serif;padding:12p
 .item{text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:56px}
 .item.on{border-color:var(--skyd);box-shadow:inset 3px 0 0 var(--sky)}
 .item .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.tag.pd{background:color-mix(in srgb,var(--sky) 22%,transparent);color:var(--skyd)}
+.tag.pd{background:color-mix(in srgb,var(--sky) 22%,transparent);color:light-dark(#155a85,#9fd8f7)}
 .checks{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
 .msgbox{white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);font-size:14px;line-height:1.55}
-.cmt{width:100%;min-height:80px;font:15px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cmt{width:100%;min-height:80px;font:15px Inter,sans-serif;padding:10px 12px;border:1px solid var(--field);border-radius:10px;background:var(--bg);color:var(--ink)}
 @container (max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){.drawer,.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.open .drawer{animation:none}}
 @container (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:560px){.hb .val{display:none}.hb.hot .val{display:inline}.hist{gap:6px;height:130px}}
 @container (max-width:380px){.step span{display:none}.step{padding-right:6px}}
 @container (max-width:480px){.wr{grid-template-columns:minmax(0,1fr) 6em}.wr .track{grid-column:1 / -1;order:3;height:18px}.link{grid-template-columns:minmax(0,1fr) auto}.link .sys{grid-column:1 / -1;justify-self:start}.ask{flex-direction:column}.facts li{grid-template-columns:minmax(0,1fr)}.facts li .tag{justify-self:start}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px}.brand{padding:0 12px 0 0;font-size:15px;flex:none;white-space:nowrap}.brand small,.nav .sp,.nav .who{display:none}.nav a{flex:none}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px}.brand{padding:0 12px 0 0;font-size:15px;flex:none;white-space:nowrap}.brand small,.nav .sp,.nav .who{display:none}.navl{flex-direction:row;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin}.navb{white-space:nowrap}.navl li{flex:none}.nav{overflow:hidden;max-width:100vw}}
 
 </style>
 </head>
 <body>
-<div class="concept"><span>Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</span><button class="restart" data-restart="1" type="button">↺ Restart demo</button></div>
+<a class="skip" href="#main" id="skip">Skip to main content</a>
+<header class="concept"><span>Concept prototype for Qnect IQ by Jeremy Harrison. Fictional operator, owner and figures. Not a Quorum Software product.</span><button class="restart" data-restart="1" type="button"><span aria-hidden="true">↺</span> Restart demo</button></header>
 <div class="app">
   <nav class="nav" aria-label="Main">
     <div class="brand">Red Mesa Operating<small>Owner desk</small></div>
-    <a href="#home" data-view="home" data-nav="home">Home</a><a href="#wells" data-view="wells" data-nav="wells">Wells</a><a href="#owners" data-view="owners" data-nav="owners">Owners</a><a href="#leases" data-view="leases" data-nav="leases">Leases</a><a href="#revenue" data-view="revenue" data-nav="revenue">Revenue</a><a href="#reports" data-view="reports" data-nav="reports">Reports</a><a href="#approvals" data-view="inbox" data-nav="inbox">Approvals<span class="badge" id="apb"></span></a>
+    <ul class="navl"><li><button type="button" class="navb" data-view="home" data-nav="home">Home</button></li><li><button type="button" class="navb" data-view="wells" data-nav="wells">Wells</button></li><li><button type="button" class="navb" data-view="owners" data-nav="owners">Owners</button></li><li><button type="button" class="navb" data-view="leases" data-nav="leases">Leases</button></li><li><button type="button" class="navb" data-view="revenue" data-nav="revenue">Revenue</button></li><li><button type="button" class="navb" data-view="reports" data-nav="reports">Reports</button></li><li><button type="button" class="navb" data-view="inbox" data-nav="inbox" id="navap">Approvals<span class="badge" id="apb" aria-hidden="true"></span><span class="sr-only" id="aps"></span></button></li></ul>
     <div class="sp"></div>
     <div class="who" id="who">Dana Ruiz · Revenue accounting</div>
   </nav>
-  <main id="main" aria-live="polite"></main>
+  <main id="main" tabindex="-1"></main>
 </div>
-<div id="dw" aria-hidden="true"><div class="drawer-bg" id="dwbg"></div><aside class="drawer" role="dialog" aria-label="Source record" id="dwp"></aside></div>
+<div id="dw" aria-hidden="true"><div class="drawer-bg" id="dwbg"></div><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="dwt" id="dwp"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -203,11 +215,11 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ux=items=>`<details class="ux"><summary>Why it's designed this way</summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
 
 function stepper(){
-  return `<div class="steps" role="tablist">${NAMES.map((n,i)=>`<button class="step ${i===st.step?'on':''} ${i<st.step?'done':''}" data-go="${i}" ${i>st.reached?'disabled':''} role="tab" aria-selected="${i===st.step}"><b>${i<st.step?'✓':i+1}</b><span>${n}</span></button>`).join('')}</div>`;
+  return `<nav aria-label="Walkthrough steps"><ol class="steps" style="list-style:none;margin:0;padding:0">${NAMES.map((n,i)=>`<li><button type="button" class="step ${i===st.step?'on':''} ${i<st.step?'done':''}" data-go="${i}" ${i>st.reached?'disabled':''} ${i===st.step?'aria-current="step"':''} aria-label="Step ${i+1}: ${n}${i<st.step?', done':i>st.reached?', not available yet':''}"><b aria-hidden="true">${i<st.step?'✓':i+1}</b><span aria-hidden="true">${n}</span></button></li>`).join('')}</ol></nav>`;
 }
 function header(){
-  return `<div class="crumbs"><a href="#owners" data-view="owners">Owners</a> / Margaret Ellison</div>
-  <div class="head"><div><h1>Margaret Ellison</h1>
+  return `<nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="linkb" data-view="owners">Owners</button> / Margaret Ellison</nav>
+  <div class="head"><div><h1 tabindex="-1">Margaret Ellison</h1>
   <div class="owner-meta"><span>Royalty owner · OWN-20417</span><span>Hartley Ranch lease LSE-8812, Tract 3</span><span>Well Hartley 14-2H</span></div></div>
   <div class="muted">Inquiry opened today by phone</div></div>${stepper()}`;
 }
@@ -223,12 +235,12 @@ function vAsk(){
         <div><div class="muted">Change vs Sep</div><div class="fig-num down nowrap">−$281.79</div></div>
         <div><div class="muted">Change</div><div class="fig-num down nowrap">−21.9%</div></div>
       </div>
-      <div class="hist">${HIST.map((h,i)=>`<div class="hb ${i===5?'hot':''}"><span class="nowrap val">${money(h[1]).replace('.00','')}</span><i style="height:${(h[1]/max*100).toFixed(1)}%"></i><span>${h[0]}</span></div>`).join('')}</div>
+      <div class="hist">${HIST.map((h,i)=>`<div class="hb ${i===5?'hot':''}"><span class="nowrap val">${money(h[1]).replace('.00','')}</span><i aria-hidden="true" style="height:${(h[1]/max*100).toFixed(1)}%"></i><span>${h[0]}</span></div>`).join('')}</div>
     </section>
     <section class="card">
       <h2>Ask about this owner</h2>
       <p class="muted" style="margin:6px 0 0">Answers are built from Land, Production and Accounting records you have access to.</p>
-      <form class="ask" id="askf"><label for="q" class="muted" style="position:absolute;left:-9999px">Question</label><input id="q" value="Why is the October payment 22% lower than September?"><button class="btn" type="submit">Ask</button></form>
+      <form class="ask" id="askf"><label for="q" class="sr-only">Question</label><input id="q" value="Why is the October payment 22% lower than September?"><button class="btn" type="submit">Ask</button></form>
       <div class="chips">${['Why did her decimal change?','What deductions apply to this owner?','Is anything in suspense?'].map(c=>`<button class="chip" type="button" data-q="${c}">${c}</button>`).join('')}</div>
       <div id="loader"></div>
     </section>
@@ -240,7 +252,7 @@ function vTrace(){
   const max=BRIDGE[0].v;let run=BRIDGE[0].v;
   const rows=BRIDGE.map(r=>{let left,w;
     if(r.total){left=0;w=r.v/max*100}else{const end=run+r.v;left=end/max*100;w=-r.v/max*100;run=end}
-    return `<div class="wr ${r.total?'total':''} ${r.review?'review':''}"><span>${r.l}${r.src?' '+cite(r.src,Object.keys(SRC).indexOf(r.src)+1):''}</span><div class="track"><div class="bar" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%"></div></div><span class="v">${money(r.v)}</span></div>`}).join('');
+    return `<div class="wr ${r.total?'total':''} ${r.review?'review':''}"><span>${r.l}${r.src?' '+cite(r.src,Object.keys(SRC).indexOf(r.src)+1):''}</span><div class="track" aria-hidden="true"><div class="bar" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%"></div></div><span class="v">${money(r.v)}</span></div>`}).join('');
   return `${header()}
   <div class="grid">
     <section class="card plain">
@@ -345,11 +357,11 @@ function vInbox(){
       <li><span class="tag ok">Rule passed</span><span>Reply uses confirmed facts only, so it qualifies for single approval</span></li>
     </ul>
     <div class="sec-h">Message to the owner</div>
-    ${st.edit&&!done?`<label for="amsg" class="muted" style="position:absolute;left:-9999px">Message</label><textarea id="amsg">${esc(st.msg)}</textarea>`:`<div class="msgbox">${esc(st.msg)}</div>`}
+    ${st.edit&&!done?`<label for="amsg" class="sr-only">Message</label><textarea id="amsg">${esc(st.msg)}</textarea>`:`<div class="msgbox">${esc(st.msg)}</div>`}
     ${done?`<p class="muted" style="margin-top:12px">${done==='approved'?'Approved by you. Sent to the owner by email and saved to her history with the answer and sources.':'Sent back to Dana with your comment: '+esc(st.comment)}</p><button class="btn sec" data-undo="1">Undo (demo)</button>`:`
     <div class="row" style="margin-top:14px"><button class="btn" id="approve">${st.edit?'Save and approve':'Approve and send'}</button>${st.edit?'':'<button class="btn sec" id="editmsg">Edit</button>'}</div>
     <label for="cmt" class="sec-h" style="display:block">Send back with a comment</label>
-    <textarea class="cmt" id="cmt" placeholder="What should Dana change?">${esc(st.comment)}</textarea>
+    <textarea class="cmt" id="cmt" placeholder="What should Dana change?" ${st.cmtErr?'aria-invalid="true" aria-describedby="cmterr"':''}>${esc(st.comment)}</textarea>${st.cmtErr?'<div class="err" id="cmterr">Add a comment so Dana knows what to change before sending it back.</div>':''}
     <div class="row" style="margin-top:8px"><button class="btn sec" id="ret">Send back to Dana</button><span class="muted">Escalates to the owner relations manager if not handled in 1 business day.</span></div>`}`;
   }else{
     const it=items.find(i=>i.id===st.sel);
@@ -359,7 +371,7 @@ function vInbox(){
     <p class="muted">Sample item for the demo. Only the Margaret Ellison reply is interactive.</p>`;
   }
   return `<div class="crumbs">Approvals</div>
-  <div class="head"><div><h1>Approvals</h1><div class="role" style="margin-top:6px">Viewing as Luis Ortega, revenue supervisor. Approver role set by your admin.</div></div>
+  <div class="head"><div><h1 tabindex="-1">Approvals</h1><div class="role" style="margin-top:6px">Viewing as Luis Ortega, revenue supervisor. Approver role set by your admin.</div></div>
   <button class="btn sec" data-view="flow">Back to Dana's view</button></div>
   ${st.sent?'':'<div class="card" style="padding:12px 14px">Nothing new from Dana yet. To see a live request, go back and choose Send for approval on the Act step.</div>'}
   <div class="inbox">
@@ -410,7 +422,7 @@ const pct=n=>n==null?'':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
 const ftag=([k,t])=>`<span class="tag ${k==='rv'?'rv':k==='ok'?'ok':'lk'}">${t}</span>`;
 const leaseOf=id=>LEASES.find(l=>l.id===id);
 
-function pageHead(title,sub,crumb){return `<div class="crumbs">${crumb||title}</div><div class="head"><div><h1>${title}</h1>${sub?`<div class="owner-meta">${sub}</div>`:''}</div></div>`}
+function pageHead(title,sub,crumb){return `<div class="crumbs">${crumb||title}</div><div class="head"><div><h1 tabindex="-1">${title}</h1>${sub?`<div class="owner-meta">${sub}</div>`:''}</div></div>`}
 
 function vHome(){
   const ap=st.sent&&!st.dec?1:0;
@@ -455,7 +467,7 @@ function vWells(){
     <section class="card plain">
       <div class="row" style="justify-content:space-between"><h2>${w.n}</h2><button class="btn sec" data-act="lease:${w.lease}" style="min-height:38px;padding:6px 14px">${leaseOf(w.lease).code}</button></div>
       <div class="figs" style="margin-top:12px"><div><div class="muted">August oil sold</div><div class="fig-num nowrap">${nf(aug)} bbl</div></div><div><div class="muted">vs July</div><div class="fig-num nowrap ${c<-5?'down':''}">${pct(c)}</div></div></div>
-      <div class="hist">${w.m.map((v,i)=>`<div class="hb ${i===5&&c<-5?'hot':''}"><span class="nowrap val">${(v/1000).toFixed(1)}k</span><i style="height:${(v/max*100).toFixed(1)}%"></i><span>${MONTHS[i]}</span></div>`).join('')}</div>
+      <div class="hist">${w.m.map((v,i)=>`<div class="hb ${i===5&&c<-5?'hot':''}"><span class="nowrap val">${(v/1000).toFixed(1)}k</span><i aria-hidden="true" style="height:${(v/max*100).toFixed(1)}%"></i><span>${MONTHS[i]}</span></div>`).join('')}</div>
       <div class="sec-h">Events</div>
       <ul class="facts">${w.ev.map(e=>`<li><span class="tag lk nowrap">${e[0]}</span><span>${e[1]}</span></li>`).join('')}</ul>
       <div class="sec-h">Ask about this well</div>
@@ -493,11 +505,11 @@ function averyDetail(){
   if(c&&st.ver&&st.aq==='pay'){
     const max=Math.max(sep,oct,...(()=>{let r=sep,m=[];scoped.forEach(x=>{r+=x.oct-x.sep;m.push(r)});return m})());
     let run=sep;
-    const rows=[`<div class="wr total"><span>${hidden?'September, wells in scope':'September payment'}</span><div class="track"><div class="bar" style="left:0;width:${(sep/max*100).toFixed(2)}%"></div></div><span class="v">${money(sep)}</span></div>`];
+    const rows=[`<div class="wr total"><span>${hidden?'September, wells in scope':'September payment'}</span><div class="track" aria-hidden="true"><div class="bar" style="left:0;width:${(sep/max*100).toFixed(2)}%"></div></div><span class="v">${money(sep)}</span></div>`];
     scoped.forEach(x=>{const v=x.oct-x.sep;const a=Math.min(run,run+v),b=Math.max(run,run+v);run+=v;
-      rows.push(`<button class="wr wbtn ${st.drill===x.w?'on':''}" data-drill="${x.w}"><span>${wellOf(x.w).n}</span><div class="track"><div class="bar" style="left:${(a/max*100).toFixed(2)}%;width:${Math.max((b-a)/max*100,.6).toFixed(2)}%;${v>0?'background:var(--ok)':''}"></div></div><span class="v">${sgn(v)}</span></button>`);
+      rows.push(`<button class="wr wbtn ${st.drill===x.w?'on':''}" data-drill="${x.w}" aria-expanded="${st.drill===x.w}"><span>${wellOf(x.w).n}</span><div class="track" aria-hidden="true"><div class="bar" style="left:${(a/max*100).toFixed(2)}%;width:${Math.max((b-a)/max*100,.6).toFixed(2)}%;${v>0?'background:var(--ok)':''}"></div></div><span class="v">${sgn(v)}</span></button>`);
       if(st.drill===x.w)rows.push(`<div class="drill">${x.dr.map(r=>`<div class="row" style="justify-content:space-between"><span>${r[0]}</span><span class="nowrap">${sgn(r[1])}</span></div>`).join('')}<span class="muted">Each line links to its source records, as in the Margaret Ellison walkthrough.</span></div>`)});
-    rows.push(`<div class="wr total"><span>${hidden?'October, wells in scope':'October payment'}</span><div class="track"><div class="bar" style="left:0;width:${(oct/max*100).toFixed(2)}%"></div></div><span class="v">${money(oct)}</span></div>`);
+    rows.push(`<div class="wr total"><span>${hidden?'October, wells in scope':'October payment'}</span><div class="track" aria-hidden="true"><div class="bar" style="left:0;width:${(oct/max*100).toFixed(2)}%"></div></div><span class="v">${money(oct)}</span></div>`);
     wf=`<div class="sec-h">Answer for ${c.n}</div>
     <h3>${Math.abs(d)<100?`The total moved only ${sgn(d)}, but ${big} well${big===1?'':'s'} moved more than $400`:`The total is ${d<0?'down':'up'} ${money(Math.abs(d))} across ${scoped.length} wells`}</h3>
     <p class="muted" style="margin:4px 0 0">Select a well to see what drove it.</p>
@@ -555,13 +567,13 @@ function vLeases(){
     <div class="items">${all.map(o=>`<button class="item rad ${o.lease.id===l.id?'on':''}" data-lease="${o.lease.id}"><span class="days ${o.st==='risk'?'down':''}">${o.days}<small>days</small></span><span><b>${o.t}</b><br><span class="muted">${o.lease.n} ${o.lease.code} · ${o.d}</span></span>${oTag(o.st)}</button>`).join('')}</div>
   </section>
   <div class="inbox">
-    <section class="items" aria-label="Leases">${LEASES.map(x=>`<button class="item ${x.id===l.id?'on':''}" data-lease="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap">${x.linked}% linked</span></span><span class="muted">${x.code} · ${x.owners} owners · ${x.gaps.length} gap${x.gaps.length>1?'s':''}</span><span class="meter"><i style="width:${x.linked}%;background:${x.linked<95?'var(--org)':'var(--ok)'}"></i></span></button>`).join('')}</section>
+    <section class="items" aria-label="Leases">${LEASES.map(x=>`<button class="item ${x.id===l.id?'on':''}" data-lease="${x.id}"><span class="top"><b>${x.n}</b><span class="nowrap">${x.linked}% linked</span></span><span class="muted">${x.code} · ${x.owners} owners · ${x.gaps.length} gap${x.gaps.length>1?'s':''}</span><span class="meter" aria-hidden="true"><i style="width:${x.linked}%;background:${x.linked<95?'var(--org)':'var(--ok)'}"></i></span></button>`).join('')}</section>
     <section class="card plain">
       <h2>${l.n} <span class="muted" style="font-weight:500">${l.code}</span></h2>
       <div class="owner-meta"><span>${l.county}</span><span>${lw.length} wells</span><span>${l.owners} owners</span></div>
       <div class="sec-h">Context health</div>
       <div class="row" style="gap:14px"><span class="fig-num">${l.linked}%</span><span class="muted" style="flex:1;min-width:12em">of owners, tracts, wells, contracts and payments on this lease are linked across Land, Production and Accounting.</span></div>
-      <div class="meter" style="margin-top:8px"><i style="width:${l.linked}%;background:${l.linked<95?'var(--org)':'var(--ok)'}"></i></div>
+      <div class="meter" aria-hidden="true" style="margin-top:8px"><i style="width:${l.linked}%;background:${l.linked<95?'var(--org)':'var(--ok)'}"></i></div>
       <div class="sec-h">Gaps to fix</div>
       <ul class="facts">${l.gaps.map(g=>`<li><span class="tag ${g[0]==='rv'?'rv':'lk'}">${g[0]==='rv'?'Needs review':'No access'}</span><span><b>${g[1]}</b><br><span class="muted">${g[2]}</span></span></li>`).join('')}</ul>
       <div class="sec-h">Obligations</div>
@@ -569,7 +581,7 @@ function vLeases(){
       ${l.id==='9034'?`<div class="row" style="margin-top:12px"><button class="btn warn" id="obl" ${st.obl?'disabled':''}>${st.obl?'Flagged to Planning and Land':'Flag to Planning and Land'}</button><span class="muted">Moving the spud date or getting an extension are their call.</span></div>`:''}
       ${l.id==='8812'?`<div class="row" style="margin-top:12px"><button class="btn warn" id="bulk" ${st.bulk?'disabled':''}>${st.bulk?'Task DO-4472 created for 3 owners':'Create one review task for all 3 owners'}</button></div>`:''}
       <div class="sec-h">Tracts</div>
-      <div class="scroll"><table class="tbl"><thead><tr><th>Tract</th><th class="n">Gross acres</th><th class="n">Net acres</th><th>Note</th></tr></thead><tbody>${l.tracts.map(t=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n nowrap">${t[2]}</td><td>${t[3]?ftag(['rv',t[3]]):''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="scroll" role="region" aria-label="Tracts" tabindex="0"><table class="tbl"><caption class="sr-only">Tracts on this lease</caption><thead><tr><th>Tract</th><th class="n">Gross acres</th><th class="n">Net acres</th><th>Note</th></tr></thead><tbody>${l.tracts.map(t=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n nowrap">${t[2]}</td><td>${t[3]?ftag(['rv',t[3]]):''}</td></tr>`).join('')}</tbody></table></div>
       <div class="sec-h">Wells</div>
       <div class="row">${lw.map(w=>`<button class="chip" data-act="well:${w.id}">${w.n}</button>`).join('')}</div>
     </section>
@@ -615,7 +627,7 @@ function vReports(){
   <div class="grid">
     <section class="card plain"><h2>Owner questions use the most credits and resolve the most work</h2>
       <p class="muted" style="margin:6px 0 12px">Credits used and tasks resolved, by workflow</p>
-      <div class="wf">${USE.map(u=>`<div class="wr"><span>${u[0]}</span><div class="track"><div class="bar" style="left:0;width:${(u[1]/max*100).toFixed(1)}%;background:var(--skyd)"></div></div><span class="v">${nf(u[1])} cr</span></div><div class="muted" style="margin:-4px 0 4px">${u[2]} resolved · ${(u[1]/u[2]).toFixed(1)} credits each</div>`).join('')}</div>
+      <div class="wf">${USE.map(u=>`<div class="wr"><span>${u[0]}</span><div class="track" aria-hidden="true"><div class="bar" style="left:0;width:${(u[1]/max*100).toFixed(1)}%;background:var(--skyd)"></div></div><span class="v">${nf(u[1])} cr</span></div><div class="muted" style="margin:-4px 0 4px">${u[2]} resolved · ${(u[1]/u[2]).toFixed(1)} credits each</div>`).join('')}</div>
     </section>
     <section class="card"><h2>Time saved</h2>
       <div class="figs" style="margin-top:12px"><div><div class="muted">Median per owner inquiry</div><div class="fig-num nowrap">6 min</div><div class="muted">was 28 min</div></div><div><div class="muted">Hours saved</div><div class="fig-num">66</div><div class="muted">180 inquiries × 22 min</div></div></div>
@@ -633,10 +645,12 @@ function render(top){
   const inbox=st.view==='inbox';
   $('#main').innerHTML=st.view==='flow'?VIEWS[st.step]():PAGES[st.view]();
   const nk=st.view==='flow'?'owners':st.view;
-  document.querySelectorAll('.nav a[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nk));
+  document.querySelectorAll('.nav [data-nav]').forEach(a=>{if(a.dataset.nav===nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#who').textContent=inbox?'Luis Ortega · Revenue supervisor':'Dana Ruiz · Revenue accounting';
   $('#apb').textContent=st.sent&&!st.dec?'1':'';
-  if(top)window.scrollTo(0,0);
+  const h1=document.querySelector('main h1');document.title=(h1?h1.textContent+' · ':'')+'Explain This Payment';
+  if(top){window.scrollTo(0,0);if(h1&&booted)h1.focus({preventScroll:true})}
+  $('#aps').textContent=st.sent&&!st.dec?', 1 waiting':'';
   if(st.flash){const el=document.querySelector('[data-row="'+st.flash+'"]');if(el){el.classList.add('just');const f=el.querySelector('[data-focus]');if(f)f.focus({preventScroll:true})}st.flash=null}}
 function view(v){st.view=v;const h=v==='inbox'?'#approvals':v==='flow'?'#'+STEPS[st.step]:'#'+v;if(location.hash!==h)history.replaceState(null,'',h);render(true)}
 function go(i,adv){st.view='flow';if(adv&&i===st.reached+1)st.reached=i;if(i>st.reached)return;st.step=i;if(location.hash!=='#'+STEPS[i])history.replaceState(null,'','#'+STEPS[i]);render(true)}
@@ -644,7 +658,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 
 function runAsk(){
   const msgs=['Found owner interest on Hartley 14-2H (Land)','Pulled July and August volumes (Production)','Matched realized prices and check detail (Accounting)','Checked deductions against the gathering agreement','Compared decimal history with division orders'];
-  const box=$('#loader');box.innerHTML=`<div class="load">${msgs.map(m=>`<div><span class="dot"></span>${m}</div>`).join('')}</div>`;
+  const box=$('#loader');box.innerHTML=`<div class="load" role="status" aria-label="Gathering records">${msgs.map(m=>`<div><span class="dot"></span>${m}</div>`).join('')}</div>`;
   const items=[...box.querySelectorAll('.load div')];
   const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
   items.forEach((el,i)=>setTimeout(()=>el.classList.add('ok'),quick?0:300*(i+1)));
@@ -654,12 +668,13 @@ function runAsk(){
 function openSrc(k){
   const s=SRC[k];const n=Object.keys(SRC).indexOf(k)+1;
   $('#dwp').innerHTML=`<div class="row" style="justify-content:space-between"><span class="sys">${s.sys}</span><button class="btn sec" id="dwx" aria-label="Close">Close</button></div>
-  <h2 style="margin-top:14px">${n}. ${s.t}</h2><div class="muted">${s.id}</div><div style="margin-top:10px">${tagHtml(s.status)}</div>
+  <h2 id="dwt" style="margin-top:14px">${n}. ${s.t}</h2><div class="muted">${s.id}</div><div style="margin-top:10px">${tagHtml(s.status)}</div>
   <dl class="kv">${s.kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>${s.note}</p>
   <p class="muted">In the real product this opens the record in its source app.</p>`;
-  $('#dw').classList.add('open');$('#dw').setAttribute('aria-hidden','false');$('#dwx').focus();
+  lastFocus=document.activeElement;$('#dw').classList.add('open');$('#dw').setAttribute('aria-hidden','false');$('.app').inert=true;$('.concept').inert=true;$('#dwx').focus();
 }
-function closeSrc(){$('#dw').classList.remove('open');$('#dw').setAttribute('aria-hidden','true')}
+let lastFocus=null,booted=false;
+function closeSrc(){if(!$('#dw').classList.contains('open'))return;$('#dw').classList.remove('open');$('#dw').setAttribute('aria-hidden','true');$('.app').inert=false;$('.concept').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
@@ -690,17 +705,19 @@ document.addEventListener('click',e=>{
   if(t.dataset.sel){st.sel=t.dataset.sel;st.edit=false;render();return}
   if(t.id==='editmsg'){st.edit=true;render();return}
   if(t.id==='approve'){if(st.edit){st.msg=$('#amsg').value;st.edit=false}st.dec='approved';render();toast('Approved. Sent to the owner and saved to her history (simulated).');return}
-  if(t.id==='ret'){const c=$('#cmt').value.trim();if(!c){toast('Add a comment so Dana knows what to change.');$('#cmt').focus();return}st.comment=c;st.dec='returned';render();toast('Sent back to Dana with your comment (simulated).');return}
+  if(t.id==='ret'){const c=$('#cmt').value.trim();if(!c){st.cmtErr=true;render();$('#cmt').focus();return}st.cmtErr=false;st.comment=c;st.dec='returned';render();toast('Sent back to Dana with your comment (simulated).');return}
   if(t.dataset.undo){st.dec=null;render();return}
 });
+$('#skip').addEventListener('click',e=>{e.preventDefault();const h=document.querySelector('main h1');(h||$('#main')).focus()});
 document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();runAsk()}});
 document.addEventListener('change',e=>{if(e.target.id==='hold'){st.hold=e.target.checked;$('#msg').value=draft()}});
 $('#dwbg').addEventListener('click',closeSrc);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('exc')){const i=+d.dataset.exc;if(d.open)st.exc=i;else if(st.exc===i)st.exc=null}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSrc()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSrc();if(e.key==='Tab'&&$('#dw').classList.contains('open')){const f=[...$('#dwp').querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 function fromHash(){const h=location.hash.slice(1);if(h==='approvals'){st.view='inbox';render();return}if(PAGES[h]&&h!=='inbox'){st.view=h;render(true);return}const i=STEPS.indexOf(h);if(i<0){st.view='home';render();return}st.view='flow';if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
 window.addEventListener('hashchange',fromHash);
 fromHash();
+booted=true;
 }
 </script>
 </body>
