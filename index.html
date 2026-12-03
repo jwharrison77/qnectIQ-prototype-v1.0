@@ -51,6 +51,9 @@ main{container-type:inline-size;padding:20px clamp(16px,3vw,36px) 48px;display:f
 .wr.wbtn{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:2px 4px;text-align:left;font:inherit;min-height:34px}
 .wr.wbtn:hover,.wr.wbtn.on{border-color:var(--line);background:var(--panel)}
 .drill{margin:0 0 6px 12px;padding:8px 12px;border-left:3px solid var(--sky);display:flex;flex-direction:column;gap:4px;font-size:14px}
+@keyframes just{from{background:color-mix(in srgb,var(--sky) 22%,var(--bg))}to{background:var(--bg)}}
+.item.just{animation:just 1.6s ease-out;border-color:var(--skyd)}
+@media(prefers-reduced-motion:reduce){.item.just{animation:none}}
 .exc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .exc summary::-webkit-details-marker{display:none}
 .figs .card{padding:14px 16px}
@@ -171,8 +174,8 @@ const $=s=>document.querySelector(s);
 const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STEPS=['ask','trace','explain','act'];
 const NAMES=['Ask','Trace','Explain','Act'];
-const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null};
-const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null};
+const st={step:0,reached:0,asked:false,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null,sview:null,flash:null};
+const FRESH={step:0,reached:0,fb:null,hold:true,task:false,sent:false,view:'flow',msg:'',dec:null,comment:'',sel:'ellison',edit:false,well:'h142',owner:'ellison',lease:'8812',wq:null,bulk:false,exc:null,obl:false,susp:{},caller:null,ver:false,aq:null,drill:null,sview:null,flash:null};
 
 const HIST=[['May',1198.40],['Jun',1251.10],['Jul',1230.85],['Aug',1302.20],['Sep',1284.50],['Oct',1002.71]];
 
@@ -387,6 +390,13 @@ const OWNERS=[
  {id:'pruitt',n:'Pruitt Land Co.',type:'Royalty',lease:'7720',pay:0,chg:null,flags:[['lk','In suspense: missing tax ID']]}
 ];
 const MONTHS=['Mar','Apr','May','Jun','Jul','Aug'];
+const LETTER={
+ harlan:'To: Probate Clerk, Reeves County, and last known address of the Estate of Walter Harlan\n\nRed Mesa Operating is holding $12,400.00 in royalty proceeds for the Estate of Walter Harlan (owner OWN-11873). To release these funds we need letters testamentary or an affidavit of heirship identifying the rightful heirs. Please contact our owner relations team at 555-0142.',
+ meyer:'Internal: title review request for the Meyer heirs\n\n$9,880.40 is held for 4 owners pending a title dispute on Caddo Draw Tract 2. Attached: division order history, the conflicting conveyances, and owner correspondence. Requested from Land: a curative recommendation.',
+ delgado:'To: R. Delgado, at an updated address found through a public records search\n\nWe have been unable to deliver royalty payments totaling $3,870.15. Please confirm your current mailing address and payment preferences by calling 555-0142 or returning the enclosed form.',
+ whitfield:'To: G. Whitfield, last known address\n\nChecks totaling $2,236.85 were issued to you and never cashed. To avoid reporting these funds to the state as unclaimed property, please contact us at 555-0142 to have them reissued.',
+ tran:'To: Lisa Tran\n\nWe need a completed Form W-9 to release your royalty payments ($412.60 held so far). Please return the enclosed form or upload it through the owner portal.'
+};
 const SUSP=[
  {id:'harlan',o:'Estate of Walter Harlan',cause:'Owner deceased, probate open',amt:12400.00,since:'Mar 2022',rep:'Oct 2027 filing',st:'risk',act:'Draft heir search letters'},
  {id:'meyer',o:'Meyer heirs (4 owners)',cause:'Title dispute',amt:9880.40,since:'Jun 2024',rep:'Oct 2029 filing',st:'wait',act:'Open title review'},
@@ -586,7 +596,7 @@ function vRevenue(){
   </section>
   <section class="card plain"><h2>$12,400 in suspense becomes reportable to the state within 12 months</h2>
     <p class="muted" style="margin:6px 0 12px">Suspense and escheat clock · 6 balances, $29,940 total, grouped by cause with the next step drafted.</p>
-    <div class="items">${SUSP.map(x=>`<div class="item" style="cursor:default"><span class="top"><b>${x.o}</b><span class="nowrap"><b>${money(x.amt)}</b></span></span><span class="muted">${x.cause} · held since ${x.since}</span><span class="row" style="justify-content:space-between;gap:8px">${x.st==='risk'?'<span class="tag rv">Reportable soon: '+x.rep+'</span>':x.st==='due'?'<span class="tag lk">Reportable: '+x.rep+'</span>':'<span class="tag lk">'+(x.rep.includes('filing')?'Reportable: ':'')+x.rep+'</span>'}${x.act?`<button class="btn sec" data-susp="${x.id}" style="min-height:38px;padding:6px 14px" ${st.susp&&st.susp[x.id]?'disabled':''}>${st.susp&&st.susp[x.id]?'Drafted for approval':x.act}</button>`:'<span class="muted">Letter sent Oct 2</span>'}</span></div>`).join('')}</div>
+    <div class="items">${SUSP.map(x=>`<div class="item" data-row="susp-${x.id}" style="cursor:default"><span class="top"><b>${x.o}</b><span class="nowrap"><b>${money(x.amt)}</b></span></span><span class="muted">${x.cause} · held since ${x.since}</span><span class="row" style="justify-content:space-between;gap:8px">${x.st==='risk'?'<span class="tag rv">Reportable soon: '+x.rep+'</span>':x.st==='due'?'<span class="tag lk">Reportable: '+x.rep+'</span>':'<span class="tag lk">'+(x.rep.includes('filing')?'Reportable: ':'')+x.rep+'</span>'}${x.act?(st.susp&&st.susp[x.id]?`<button class="btn sec" data-sview="${x.id}" data-focus="1" aria-expanded="${st.sview===x.id}" style="min-height:38px;padding:6px 14px">${st.sview===x.id?'Hide draft':'View draft'}</button>`:`<button class="btn sec" data-susp="${x.id}" style="min-height:38px;padding:6px 14px">${x.act}</button>`):'<span class="muted">Letter sent Oct 2</span>'}</span>${st.susp&&st.susp[x.id]?`<span class="row" style="gap:8px"><span class="tag pd">Draft ready</span><span class="muted">Waiting for supervisor approval</span></span>`:''}${st.sview===x.id?`<div class="msgbox" style="margin-top:6px">${esc(LETTER[x.id])}</div>`:''}</div>`).join('')}</div>
     <p class="muted" style="margin-top:12px">Dormancy periods and filing dates here are illustrative; real ones vary by state and property type.</p>
   </section>
   ${ux(['Suspense has a legal clock that nothing on the well reminds anyone about. Leading with the dollar amount at risk makes the deadline visible.','Grouping by cause means one fix (like a tax ID request) clears every balance with the same problem.','Progressive disclosure: the list stays scannable; each explanation opens in place.','"Likely timing" is its own status, so a probable explanation is never shown as confirmed.','This is the reconciliation use case from the launch, connected to the same records as the owner walkthrough.'])}`;
@@ -619,16 +629,17 @@ function vReports(){
 
 const VIEWS=[vAsk,vTrace,vExplain,vAct];
 const PAGES={home:vHome,wells:vWells,owners:vOwners,leases:vLeases,revenue:vRevenue,reports:vReports,inbox:vInbox};
-function render(){
+function render(top){
   const inbox=st.view==='inbox';
   $('#main').innerHTML=st.view==='flow'?VIEWS[st.step]():PAGES[st.view]();
   const nk=st.view==='flow'?'owners':st.view;
   document.querySelectorAll('.nav a[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nk));
   $('#who').textContent=inbox?'Luis Ortega · Revenue supervisor':'Dana Ruiz · Revenue accounting';
   $('#apb').textContent=st.sent&&!st.dec?'1':'';
-  window.scrollTo(0,0)}
-function view(v){st.view=v;const h=v==='inbox'?'#approvals':v==='flow'?'#'+STEPS[st.step]:'#'+v;if(location.hash!==h)history.replaceState(null,'',h);render()}
-function go(i,adv){st.view='flow';if(adv&&i===st.reached+1)st.reached=i;if(i>st.reached)return;st.step=i;if(location.hash!=='#'+STEPS[i])history.replaceState(null,'','#'+STEPS[i]);render()}
+  if(top)window.scrollTo(0,0);
+  if(st.flash){const el=document.querySelector('[data-row="'+st.flash+'"]');if(el){el.classList.add('just');const f=el.querySelector('[data-focus]');if(f)f.focus({preventScroll:true})}st.flash=null}}
+function view(v){st.view=v;const h=v==='inbox'?'#approvals':v==='flow'?'#'+STEPS[st.step]:'#'+v;if(location.hash!==h)history.replaceState(null,'',h);render(true)}
+function go(i,adv){st.view='flow';if(adv&&i===st.reached+1)st.reached=i;if(i>st.reached)return;st.step=i;if(location.hash!=='#'+STEPS[i])history.replaceState(null,'','#'+STEPS[i]);render(true)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
 
 function runAsk(){
@@ -670,7 +681,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.aq){st.aq=t.dataset.aq;st.drill=null;render();return}
   if(t.dataset.drill){st.drill=st.drill===t.dataset.drill?null:t.dataset.drill;render();return}
   if(t.id==='obl'){st.obl=true;render();toast('Flagged to Planning and Land with the lease clause and schedule attached (simulated).');return}
-  if(t.dataset.susp){st.susp={...st.susp,[t.dataset.susp]:true};render();toast('Drafted and sent for approval (simulated).');return}
+  if(t.dataset.susp){const x=SUSP.find(y=>y.id===t.dataset.susp);st.susp={...st.susp,[x.id]:true};st.flash='susp-'+x.id;render();toast('Draft ready for '+x.o+'. Waiting for approval (simulated).');return}
+  if(t.dataset.sview){st.sview=st.sview===t.dataset.sview?null:t.dataset.sview;st.flash='susp-'+t.dataset.sview;render();return}
   if(t.id==='bulk'){st.bulk=true;render();toast('Task DO-4472 created for Division orders, covering 3 owners (simulated).');return}
   if(t.dataset.hq){$('#hans').innerHTML=`<div class="card plain" style="margin-top:10px;padding:12px 14px"><p style="margin:0">${HANS[t.dataset.hq]}</p></div>`;return}
   if(t.dataset.rep){toast('Standard reports are not built in this prototype.');return}
@@ -684,8 +696,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();runAsk()}});
 document.addEventListener('change',e=>{if(e.target.id==='hold'){st.hold=e.target.checked;$('#msg').value=draft()}});
 $('#dwbg').addEventListener('click',closeSrc);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('exc')){const i=+d.dataset.exc;if(d.open)st.exc=i;else if(st.exc===i)st.exc=null}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSrc()});
-function fromHash(){const h=location.hash.slice(1);if(h==='approvals'){st.view='inbox';render();return}if(PAGES[h]&&h!=='inbox'){st.view=h;render();return}const i=STEPS.indexOf(h);if(i<0){st.view='home';render();return}st.view='flow';if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
+function fromHash(){const h=location.hash.slice(1);if(h==='approvals'){st.view='inbox';render();return}if(PAGES[h]&&h!=='inbox'){st.view=h;render(true);return}const i=STEPS.indexOf(h);if(i<0){st.view='home';render();return}st.view='flow';if(i>0){st.reached=Math.max(st.reached,i);st.step=i}else{st.step=0}render()}
 window.addEventListener('hashchange',fromHash);
 fromHash();
 }
